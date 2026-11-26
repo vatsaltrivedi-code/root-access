@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Root Access · Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sand:#EADFCF; --paper:#F7F1E8; --chip:#EFE4D3; --map:#E3D6C1;
+    --ink:#2B2118; --muted:#5A4A3B; --soft:#6B5A48;
+    --clay:#9E4423; --leaf:#4A6535; --warn-bg:#F3DCCB; --warn:#5C2A15;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--sand);font-family:Inter,system-ui,sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center}
+  h1,h2,.serif{font-family:Fraunces,Georgia,serif}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .phone{width:390px;height:844px;border-radius:44px;overflow:hidden;background:var(--paper);box-shadow:0 24px 60px rgba(60,40,20,.18);position:relative}
+  @media (max-width:500px){ body{display:block} .phone{width:100vw;height:100dvh;border-radius:0;box-shadow:none} }
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;padding:48px 24px 24px;gap:16px;overflow-y:auto}
+  .screen.active{display:flex;animation:in .25s ease}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .brand{display:flex;align-items:center;gap:10px;font-family:Fraunces,serif;font-size:22px;font-weight:600}
+  .lead{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
+  .label{font-size:13px;font-weight:600}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--soft)}
+  .primary{height:56px;border:0;border-radius:28px;background:var(--ink);color:var(--paper);font-size:16px;font-weight:600;flex-shrink:0}
+  .clay{background:var(--clay);color:#fff}
+  .icon-btn{width:48px;height:48px;border-radius:24px;border:0;background:var(--paper);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--chip);padding:4px;border-radius:16px}
+  .seg button{border:0;background:transparent;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:500;color:var(--muted)}
+  .seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .stat{background:var(--chip);border-radius:16px;padding:12px 14px}
+  .stat small{display:block;font-size:12px;color:var(--soft)}
+  .stat b{font-size:17px;font-weight:600}
+  .card{background:#fff;border:0;border-radius:20px;padding:14px;display:flex;gap:14px;align-items:center;text-align:left;width:100%}
+  .card:hover{box-shadow:0 0 0 2px var(--clay) inset}
+  .thumb{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .tag{background:var(--chip);border-radius:12px;padding:6px 10px;font-size:12px;font-weight:500}
+  .warnbox{background:var(--warn-bg);border-radius:18px;padding:12px 14px;font-size:13px;line-height:1.45;color:var(--warn)}
+  input[type=range]{width:100%;accent-color:var(--clay)}
+  .pin{position:absolute;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--clay)}
+  .spot{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:26px;border:0;display:flex;align-items:center;justify-content:center}
+  .spot span{width:16px;height:16px;border-radius:8px;display:block}
+  .spot[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:32px 32px 0 0;padding:16px 24px 28px;display:flex;flex-direction:column;gap:12px}
+  .loading{align-items:center;justify-content:center;text-align:center}
+  .spinner{width:56px;height:56px;border-radius:50%;border:4px solid var(--chip);border-top-color:var(--leaf);animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .proto{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:1px;color:var(--soft);z-index:5}
+  .sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<main class="phone" aria-live="polite">
+  <div class="proto">PROTOTYPE · SAMPLE DATA</div>
+
+  <!-- 1. Plot input -->
+  <section class="screen active" id="s-input" aria-label="Describe your plot">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4A6535" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/><path d="M8 21h8"/></svg>
+      Root Access
+    </div>
+    <h1 style="margin:4px 0 0;font-weight:400;font-size:34px;line-height:1.1;letter-spacing:-.5px">Which tree will<br>survive here?</h1>
+    <p class="lead">Pin your plot. We read its sun, rain and soil, then match native trees that can live on it.</p>
+
+    <div style="height:150px;border-radius:24px;background:var(--map);position:relative;overflow:hidden;flex-shrink:0">
+      <svg width="100%" height="150" viewBox="0 0 342 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 110 C80 90 140 130 220 100 S320 70 342 85" stroke="#CDB998" stroke-width="14" fill="none"/><path d="M60 0 L90 150" stroke="#D6C5A8" stroke-width="10"/><rect x="150" y="34" width="90" height="56" rx="8" fill="#C9D3B4" stroke="#4A6535" stroke-width="2" stroke-dasharray="5 4"/></svg>
+      <div class="pin" style="left:180px;top:40px"></div>
+    </div>
+    <div>
+      <label for="loc" class="label">Plot location</label>
+      <input id="loc" value="Malviya Nagar, Jaipur" style="margin-top:6px;width:100%;height:46px;border-radius:14px;border:1.5px solid #D6C5A8;background:#fff;padding:0 14px;font-size:15px">
+    </div>
+    <div>
+      <label for="sun" class="label" style="display:flex;justify-content:space-between"><span>Direct sunlight</span><span id="sunVal" style="color:var(--clay)">7 hrs / day</span></label>
+      <input id="sun" type="range" min="1" max="12" value="7" style="margin-top:6px">
+    </div>
+    <div>
+      <div class="label" id="waterLbl">Watering you can manage</div>
+      <div class="seg" role="group" aria-labelledby="waterLbl" style="margin-top:6px" id="water">
+        <button type="button" data-v="0" aria-pressed="true">Rain only</button>
+        <button type="button" data-v="1" aria-pressed="false">Weekly</button>
+        <button type="button" data-v="2" aria-pressed="false">Daily</button>
+      </div>
+    </div>
+    <div style="flex:1"></div>
+    <button class="primary" id="analyse">Analyse my plot</button>
+  </section>
+
+  <!-- 2. Loading -->
+  <section class="screen loading" id="s-loading" aria-label="Analysing">
+    <div class="spinner" aria-hidden="true"></div>
+    <h2 style="margin:20px 0 0;font-weight:400;font-size:26px">Reading your plot…</h2>
+    <p class="lead" id="loadStep">Checking rainfall</p>
+  </section>
+
+  <!-- 3. Matches -->
+  <section class="screen" id="s-matches" aria-label="Best matches">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="icon-btn" data-go="s-input" aria-label="Back" style="background:var(--chip)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div style="font-size:13px;color:var(--soft);font-weight:500">Plot report · <span id="locOut"></span></div>
+    </div>
+    <h2 id="headline" style="margin:0;font-weight:400;font-size:28px;line-height:1.15"></h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="stat"><small>Sunlight</small><b id="stSun"></b></div>
+      <div class="stat"><small>Rainfall</small><b>~600 mm/yr</b></div>
+      <div class="stat"><small>Soil</small><b>Sandy loam*</b></div>
+      <div class="stat"><small>Watering</small><b id="stWater"></b></div>
+    </div>
+    <div class="eyebrow" style="margin-top:4px">Best matches · tap for details</div>
+    <div id="list" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="warnbox" id="avoid"></div>
+    <p style="margin:0;font-size:11px;color:var(--soft)">*Sample values. Live version pulls Open-Meteo, CHIRPS and SoilGrids.</p>
+    <button class="primary clay" id="toMap">See planting map</button>
+  </section>
+
+  <!-- 4. Species detail -->
+  <section class="screen" id="s-detail" aria-label="Species detail">
+    <button class="icon-btn" data-go="s-matches" aria-label="Back" style="background:var(--chip)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="dThumb" style="height:180px;border-radius:24px;display:flex;align-items:center;justify-content:center;flex-shrink:0"></div>
+    <div>
+      <h2 id="dName" style="margin:0;font-weight:600;font-size:32px"></h2>
+      <div id="dSci" style="font-size:14px;font-style:italic;color:var(--soft);margin-top:2px"></div>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:8px"><span id="dScore" style="font-size:36px;font-weight:600;color:var(--leaf)"></span><span style="color:var(--soft);font-size:14px">match for this plot</span></div>
+    <p id="dWhy" class="lead"></p>
+    <div id="dTags" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    <div style="flex:1"></div>
+    <button class="primary" id="dAdd">Add to planting map</button>
+  </section>
+
+  <!-- 5. Map -->
+  <section class="screen" id="s-map" aria-label="Planting map" style="padding:0;background:var(--map)">
+    <svg width="100%" height="100%" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0" aria-hidden="true">
+      <path d="M-20 300 C100 260 200 340 410 280" stroke="#D2BFA0" stroke-width="40" fill="none"/>
+      <path d="M120 -10 L170 520" stroke="#D2BFA0" stroke-width="26"/>
+      <rect x="190" y="120" width="170" height="130" rx="14" fill="#CBB79A"/>
+      <text x="275" y="190" text-anchor="middle" font-size="12" fill="#5A4A3B" font-family="Inter">Building</text>
+      <rect x="30" y="340" width="330" height="200" rx="20" fill="#D5DEC0" stroke="#4A6535" stroke-width="2" stroke-dasharray="6 5"/>
+    </svg>
+    <div id="spots" style="position:absolute;inset:0"></div>
+    <div style="position:absolute;top:48px;left:20px;right:20px;display:flex;justify-content:space-between">
+      <button class="icon-btn" data-go="s-matches" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div style="background:var(--paper);border-radius:24px;padding:0 16px;display:flex;align-items:center;font-size:13px;font-weight:600" id="spotCount"></div>
+    </div>
+    <div class="sheet">
+      <div style="width:40px;height:4px;border-radius:2px;background:#CDB998;align-self:center"></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <span class="serif" style="font-size:23px;font-weight:600" id="mName"></span>
+        <span style="font-size:13px;color:var(--leaf);font-weight:600" id="mSun"></span>
+      </div>
+      <p class="lead" id="mTip" style="font-size:14px"></p>
+      <div style="display:flex;gap:16px;font-size:12px;color:var(--muted)">
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:5px;background:var(--leaf)"></span>Shade trees</span>
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:5px;background:var(--clay)"></span>Flowering</span>
+      </div>
+      <button class="primary" id="share">Share plan with gardener</button>
+    </div>
+  </section>
+</main>
+
+<script>
+// Species needs: minSun (h/day), water (0 rain-only ok, 1 weekly, 2 daily), native to semi-arid Rajasthan
+const SPECIES = [
+  {id:'khejri', adj:0, name:'Khejri', sci:'Prosopis cineraria · Rajasthan state tree', minSun:6, water:0, native:true, kind:'shade',
+   why:'Deep taproot reaches groundwater, so it survives long dry spells once settled. Gives light shade and fodder.', tags:['Very low water','Heat hardy','Fixes nitrogen']},
+  {id:'rohida', adj:-4, name:'Rohida', sci:'Tecomella undulata', minSun:6, water:0, native:true, kind:'flower',
+   why:'Native desert tree with orange spring flowers that draw bees and birds. Handles sandy soil well.', tags:['Low water','Flowers in spring','Pollinators']},
+  {id:'babool', adj:-6, name:'Desi Babool', sci:'Vachellia nilotica', minSun:6, water:0, native:true, kind:'shade',
+   why:'Tough, fast and nitrogen-fixing. Thorny, so better for boundaries than play areas.', tags:['Low water','Thorny','Boundary tree']},
+  {id:'neem', adj:0, name:'Neem', sci:'Azadirachta indica', minSun:4, water:1, native:true, kind:'shade',
+   why:'Wide, dense shade for paths and parking. Needs some water in its first two summers.', tags:['Low–medium water','Dense shade','Fast growing']},
+  {id:'ber', adj:-9, name:'Ber', sci:'Ziziphus mauritiana', minSun:7, water:0, native:true, kind:'shade',
+   why:'Hardy fruit tree for full-sun plots. Fruit attracts birds. Shade lowers its fit.', tags:['Low water','Edible fruit','Needs full sun']},
+  {id:'arjun', adj:-2, name:'Arjun', sci:'Terminalia arjuna', minSun:5, water:2, native:true, kind:'shade',
+   why:'Large native shade tree, but it prefers moist soil, so it needs regular watering in Jaipur.', tags:['Medium–high water','Large canopy']},
+  {id:'gulmohar', adj:0, name:'Gulmohar', sci:'Delonix regia · not native', minSun:6, water:2, native:false, kind:'flower',
+   why:'Popular for its red flowers but not native and thirsty in a semi-arid city.', tags:['High water','Not native']},
+  {id:'ashoka', adj:0, name:'Ashoka', sci:'Polyalthia longifolia · not native', minSun:3, water:2, native:false, kind:'shade',
+   why:'Common ornamental that needs steady watering and gives little habitat.', tags:['High water','Not native']},
+];
+const COLORS = {shade:{bg:'#C9D3B4',fg:'#4A6535'}, flower:{bg:'#F0C9A8',fg:'#9E4423'}};
+const ICON = {
+  shade:(c,s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" aria-hidden="true"><path d="M12 22V12"/><circle cx="12" cy="8" r="6"/></svg>`,
+  flower:(c,s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>`
+};
+const WATER_TXT = ['Rain only','Weekly','Daily'];
+const state = {sun:7, water:0, results:[], picked:null, mapIds:[], spot:0};
+
+// Prototype scoring: simple rule-based fit, not validated.
+function score(sp){
+  let s = 96 + (sp.adj || 0);
+  if (state.sun < sp.minSun) s -= (sp.minSun - state.sun) * 9;
+  if (state.water < sp.water) s -= (sp.water - state.water) * 30;
+  if (!sp.native) s -= 15;
+  if (sp.water > 0) s -= sp.water * 3;
+  return Math.max(5, Math.min(98, Math.round(s)));
+}
+
+const $ = id => document.getElementById(id);
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id===id));
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+$('sun').oninput = e => { state.sun = +e.target.value; $('sunVal').textContent = state.sun + ' hrs / day'; };
+$('water').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  state.water = +b.dataset.v;
+  $('water').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b));
+});
+
+$('analyse').onclick = () => {
+  go('s-loading');
+  const steps = ['Checking rainfall','Estimating sun & shade','Reading soil type','Matching native species'];
+  let i = 0; $('loadStep').textContent = steps[0];
+  const t = setInterval(()=>{ i++; if(i<steps.length) $('loadStep').textContent = steps[i]; else { clearInterval(t); showMatches(); } }, 450);
+};
+
+function showMatches(){
+  state.results = SPECIES.map(sp=>({...sp, score:score(sp)})).sort((a,b)=>b.score-a.score);
+  const good = state.results.filter(r=>r.score>=70);
+  const bad = state.results.filter(r=>r.score<50);
+  state.mapIds = good.slice(0,4).map(r=>r.id);
+  $('locOut').textContent = $('loc').value || 'Your plot';
+  $('stSun').textContent = state.sun + ' h/day';
+  $('stWater').textContent = WATER_TXT[state.water];
+  $('headline').textContent = state.sun >= 6
+    ? (state.water===0 ? 'Hot, dry and sunny. Go native.' : 'Sunny with some water. Plenty of options.')
+    : 'Shadier plot. Pick shade-tolerant natives.';
+  $('list').innerHTML = state.results.slice(0,4).map(r=>{
+    const c = COLORS[r.kind];
+    return `<button class="card" data-id="${r.id}">
+      <span class="thumb" style="background:${c.bg}">${ICON[r.kind](c.fg)}</span>
+      <span style="flex:1"><span class="serif" style="display:block;font-size:19px;font-weight:600">${r.name}</span><span style="font-size:12px;color:#6B5A48;font-style:italic">${r.sci}</span></span>
+      <span style="text-align:right"><span style="display:block;font-size:20px;font-weight:600;color:${r.score>=70?'#4A6535':'#9E4423'}">${r.score}%</span><span style="font-size:11px;color:#6B5A48">match</span></span>
+    </button>`;
+  }).join('');
+  $('list').querySelectorAll('.card').forEach(b=>b.onclick=()=>showDetail(b.dataset.id));
+  $('avoid').innerHTML = bad.length
+    ? `<b>Avoid here:</b> ${bad.map(b=>b.name).join(' and ')}: ${bad.length>1?'they need':'needs'} more water than this plot gets.`
+    : '<b>Good news:</b> no species on our list is a poor fit here.';
+  go('s-matches');
+}
+
+function showDetail(id){
+  const r = state.results.find(x=>x.id===id); state.picked = r;
+  const c = COLORS[r.kind];
+  $('dThumb').style.background = c.bg; $('dThumb').innerHTML = ICON[r.kind](c.fg, 96);
+  $('dName').textContent = r.name; $('dSci').textContent = r.sci;
+  $('dScore').textContent = r.score + '%'; $('dScore').style.color = r.score>=70?'#4A6535':'#9E4423';
+  $('dWhy').textContent = r.why;
+  $('dTags').innerHTML = r.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  const onMap = state.mapIds.includes(id);
+  $('dAdd').textContent = onMap ? 'Already on map · view it' : (r.score<50 ? 'Not recommended here' : 'Add to planting map');
+  $('dAdd').disabled = r.score<50 && !onMap; $('dAdd').style.opacity = $('dAdd').disabled ? .5 : 1;
+  go('s-detail');
+}
+$('dAdd').onclick = () => {
+  const id = state.picked.id;
+  if (!state.mapIds.includes(id)) state.mapIds.push(id);
+  state.spot = state.mapIds.indexOf(id); showMap();
+};
+$('toMap').onclick = () => { state.spot = 0; showMap(); };
+
+const SPOT_POS = [[90,400],[190,460],[290,395],[300,500],[110,500],[230,420]];
+const TIPS = [
+  'Keep 6 m from walls and pipes. Water weekly for the first summer, then only in long dry spells.',
+  'Open sun spot. Mulch the base to hold monsoon moisture.',
+  'Plant in Jul–Aug after the first good rains so roots settle before winter.',
+  'Leave space for the canopy to spread. Check survival at 3, 6 and 12 months.'
+];
+function showMap(){
+  const ids = state.mapIds.slice(0,6);
+  $('spotCount').textContent = ids.length + ' spots · ' + ($('loc').value || 'Your plot');
+  $('spots').innerHTML = ids.map((id,i)=>{
+    const r = state.results.find(x=>x.id===id); const c = COLORS[r.kind];
+    const [x,y] = SPOT_POS[i];
+    return `<button class="spot" style="left:${x/390*100}%;top:${y/844*100}%;background:${c.fg}33" aria-pressed="${i===state.spot}" aria-label="Spot ${i+1}: ${r.name}" data-i="${i}"><span style="background:${c.fg}"></span></button>`;
+  }).join('');
+  $('spots').querySelectorAll('.spot').forEach(b=>b.onclick=()=>{ state.spot=+b.dataset.i; showMap(); });
+  const r = state.results.find(x=>x.id===ids[state.spot]);
+  $('mName').textContent = `Spot ${state.spot+1} · ${r.name}`;
+  $('mSun').textContent = state.sun>=6 ? 'Full sun' : 'Part shade';
+  $('mTip').textContent = TIPS[state.spot % TIPS.length];
+  go('s-map');
+}
+$('share').onclick = async () => {
+  const lines = state.mapIds.map((id,i)=>`Spot ${i+1}: ${state.results.find(x=>x.id===id).name}`).join('\n');
+  const text = `Root Access planting plan for ${$('loc').value}\n${lines}`;
+  try { if (navigator.share) await navigator.share({title:'Planting plan', text}); else { await navigator.clipboard.writeText(text); $('share').textContent='Plan copied to clipboard'; } }
+  catch(e){}
+};
+</script>
+</body>
+</html>
