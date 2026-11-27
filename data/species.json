@@ -1,0 +1,119 @@
+[
+  {
+    "id": "khejri",
+    "name": "Khejri",
+    "sci": "Prosopis cineraria · Rajasthan state tree",
+    "minSun": 6,
+    "water": 0,
+    "native": true,
+    "kind": "shade",
+    "why": "Deep taproot reaches groundwater, so it survives long dry spells once settled. Gives light shade and fodder.",
+    "tags": [
+      "Very low water",
+      "Heat hardy",
+      "Fixes nitrogen"
+    ]
+  },
+  {
+    "id": "rohida",
+    "name": "Rohida",
+    "sci": "Tecomella undulata",
+    "minSun": 6,
+    "water": 0,
+    "native": true,
+    "kind": "flower",
+    "why": "Native desert tree with orange spring flowers that draw bees and birds. Handles sandy soil well.",
+    "tags": [
+      "Low water",
+      "Flowers in spring",
+      "Pollinators"
+    ]
+  },
+  {
+    "id": "babool",
+    "name": "Desi Babool",
+    "sci": "Vachellia nilotica",
+    "minSun": 6,
+    "water": 0,
+    "native": true,
+    "kind": "shade",
+    "why": "Tough, fast and nitrogen-fixing. Thorny, so better for boundaries than play areas.",
+    "tags": [
+      "Low water",
+      "Thorny",
+      "Boundary tree"
+    ]
+  },
+  {
+    "id": "neem",
+    "name": "Neem",
+    "sci": "Azadirachta indica",
+    "minSun": 4,
+    "water": 1,
+    "native": true,
+    "kind": "shade",
+    "why": "Wide, dense shade for paths and parking. Needs some water in its first two summers.",
+    "tags": [
+      "Low–medium water",
+      "Dense shade",
+      "Fast growing"
+    ]
+  },
+  {
+    "id": "ber",
+    "name": "Ber",
+    "sci": "Ziziphus mauritiana",
+    "minSun": 7,
+    "water": 0,
+    "native": true,
+    "kind": "shade",
+    "why": "Hardy fruit tree for full-sun plots. Fruit attracts birds. Shade lowers its fit.",
+    "tags": [
+      "Low water",
+      "Edible fruit",
+      "Needs full sun"
+    ]
+  },
+  {
+    "id": "arjun",
+    "name": "Arjun",
+    "sci": "Terminalia arjuna",
+    "minSun": 5,
+    "water": 2,
+    "native": true,
+    "kind": "shade",
+    "why": "Large native shade tree, but it prefers moist soil, so it needs regular watering in Jaipur.",
+    "tags": [
+      "Medium–high water",
+      "Large canopy"
+    ]
+  },
+  {
+    "id": "gulmohar",
+    "name": "Gulmohar",
+    "sci": "Delonix regia · not native",
+    "minSun": 6,
+    "water": 2,
+    "native": false,
+    "kind": "flower",
+    "why": "Popular for its red flowers but not native and thirsty in a semi-arid city.",
+    "tags": [
+      "High water",
+      "Not native"
+    ]
+  },
+  {
+    "id": "ashoka",
+    "name": "Ashoka",
+    "sci": "Polyalthia longifolia · not native",
+    "minSun": 3,
+    "water": 2,
+    "native": false,
+    "kind": "shade",
+    "why": "Common ornamental that needs steady watering and gives little habitat.",
+    "tags": [
+      "High water",
+      "Not native"
+    ]
+  }
+]
