@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Root Access · Prototype</title>
+<title>Root Access · Native Tree & Survival Planner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -11,81 +11,216 @@
     --sand:#EADFCF; --paper:#F7F1E8; --chip:#EFE4D3; --map:#E3D6C1;
     --ink:#2B2118; --muted:#5A4A3B; --soft:#6B5A48;
     --clay:#9E4423; --leaf:#4A6535; --warn-bg:#F3DCCB; --warn:#5C2A15;
+    --border:#D6C5A8; --ok-bg:#DFE7D2;
   }
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;background:var(--sand);font-family:Inter,system-ui,sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center}
-  h1,h2,.serif{font-family:Fraunces,Georgia,serif}
-  button,input{font:inherit;color:inherit}
+  h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif}
+  button,input,select{font:inherit;color:inherit}
   button{cursor:pointer}
   .phone{width:390px;height:844px;border-radius:44px;overflow:hidden;background:var(--paper);box-shadow:0 24px 60px rgba(60,40,20,.18);position:relative}
   @media (max-width:500px){ body{display:block} .phone{width:100vw;height:100dvh;border-radius:0;box-shadow:none} }
-  .screen{position:absolute;inset:0;display:none;flex-direction:column;padding:48px 24px 24px;gap:16px;overflow-y:auto}
-  .screen.active{display:flex;animation:in .25s ease}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;padding:42px 22px 24px;gap:14px;overflow-y:auto;scrollbar-width:thin}
+  .screen.active{display:flex;animation:in .24s ease}
   @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  .brand{display:flex;align-items:center;gap:10px;font-family:Fraunces,serif;font-size:22px;font-weight:600}
-  .lead{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
+  .brand-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .brand{display:flex;align-items:center;gap:9px;font-family:Fraunces,serif;font-size:21px;font-weight:600}
+  .pill-btn{border:1px solid var(--border);background:var(--chip);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+  .pill-btn:hover{border-color:var(--clay)}
+  .lead{margin:0;font-size:14.5px;line-height:1.48;color:var(--muted)}
   .label{font-size:13px;font-weight:600}
-  .eyebrow{font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--soft)}
-  .primary{height:56px;border:0;border-radius:28px;background:var(--ink);color:var(--paper);font-size:16px;font-weight:600;flex-shrink:0}
+  .eyebrow{font-size:11.5px;font-weight:600;letter-spacing:.9px;text-transform:uppercase;color:var(--soft)}
+  .primary{height:52px;border:0;border-radius:26px;background:var(--ink);color:var(--paper);font-size:15px;font-weight:600;flex-shrink:0;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .primary:disabled{opacity:.48;cursor:not-allowed}
   .clay{background:var(--clay);color:#fff}
-  .icon-btn{width:48px;height:48px;border-radius:24px;border:0;background:var(--paper);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--chip);padding:4px;border-radius:16px}
-  .seg button{border:0;background:transparent;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:500;color:var(--muted)}
-  .seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  .stat{background:var(--chip);border-radius:16px;padding:12px 14px}
-  .stat small{display:block;font-size:12px;color:var(--soft)}
-  .stat b{font-size:17px;font-weight:600}
-  .card{background:#fff;border:0;border-radius:20px;padding:14px;display:flex;gap:14px;align-items:center;text-align:left;width:100%}
+  .leaf{background:var(--leaf);color:#fff}
+  .ghost{height:44px;border:1.5px solid var(--border);border-radius:22px;background:#fff;color:var(--ink);font-size:13.5px;font-weight:600;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .icon-btn{width:42px;height:42px;border-radius:21px;border:0;background:var(--paper);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:var(--chip);padding:4px;border-radius:14px}
+  .seg button{border:0;background:transparent;border-radius:10px;padding:8px 4px;font-size:12.5px;font-weight:500;color:var(--muted)}
+  .seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08);font-weight:600}
+  .seg-2{grid-template-columns:repeat(2,1fr)}
+  .stat{background:var(--chip);border-radius:15px;padding:10px 12px}
+  .stat small{display:block;font-size:11.5px;color:var(--soft)}
+  .stat b{font-size:15.5px;font-weight:600}
+  .card{background:#fff;border:0;border-radius:18px;padding:13px;display:flex;gap:12px;align-items:center;text-align:left;width:100%;box-shadow:0 1px 2px rgba(43,33,24,.04)}
   .card:hover{box-shadow:0 0 0 2px var(--clay) inset}
-  .thumb{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-  .tag{background:var(--chip);border-radius:12px;padding:6px 10px;font-size:12px;font-weight:500}
-  .warnbox{background:var(--warn-bg);border-radius:18px;padding:12px 14px;font-size:13px;line-height:1.45;color:var(--warn)}
+  .thumb{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .tag{background:var(--chip);border-radius:10px;padding:5px 9px;font-size:11.5px;font-weight:500}
+  .warnbox{background:var(--warn-bg);border-radius:16px;padding:11px 13px;font-size:12.5px;line-height:1.45;color:var(--warn)}
+  .okbox{background:var(--ok-bg);border-radius:16px;padding:11px 13px;font-size:12.5px;line-height:1.45;color:#2E421F}
   input[type=range]{width:100%;accent-color:var(--clay)}
-  .pin{position:absolute;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--clay)}
-  .spot{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:26px;border:0;display:flex;align-items:center;justify-content:center}
-  .spot span{width:16px;height:16px;border-radius:8px;display:block}
-  .spot[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
-  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:32px 32px 0 0;padding:16px 24px 28px;display:flex;flex-direction:column;gap:12px}
+  .input-box{width:100%;height:44px;border-radius:13px;border:1.5px solid var(--border);background:#fff;padding:0 13px;font-size:14.5px}
+  select.input-box{padding-right:10px}
+  .pin{position:absolute;width:28px;height:28px;margin:-28px 0 0 -14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--clay);box-shadow:0 4px 10px rgba(0,0,0,.22);pointer-events:none;transition:left .15s ease,top .15s ease}
+  .pin::after{content:"";position:absolute;width:10px;height:10px;border-radius:5px;background:#fff;top:9px;left:9px}
+  .spot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:22px;border:0;display:flex;align-items:center;justify-content:center;touch-action:none;transition:transform .12s ease}
+  .spot span.dot{width:16px;height:16px;border-radius:8px;display:block;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.2)}
+  .spot span.num{position:absolute;top:-4px;right:-4px;background:var(--ink);color:var(--paper);font-size:10px;font-weight:600;width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+  .spot[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink);transform:scale(1.08);z-index:4}
+  .canopy-ring{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);border:1.5px dashed rgba(74,101,53,.45);background:rgba(74,101,53,.09)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:28px 28px 0 0;padding:12px 20px 22px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -8px 28px rgba(43,33,24,.14);z-index:5}
   .loading{align-items:center;justify-content:center;text-align:center}
-  .spinner{width:56px;height:56px;border-radius:50%;border:4px solid var(--chip);border-top-color:var(--leaf);animation:spin 1s linear infinite}
+  .spinner{width:52px;height:52px;border-radius:50%;border:4px solid var(--chip);border-top-color:var(--leaf);animation:spin 1s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
-  .proto{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:1px;color:var(--soft);z-index:5}
-  .sr{position:absolute;left:-9999px}
+  .proto{position:absolute;top:11px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.9px;color:var(--soft);z-index:8;background:rgba(247,241,232,.88);padding:2px 9px;border-radius:99px;white-space:nowrap}
+  .chip-row{display:flex;gap:6px;flex-wrap:wrap}
+  .mini-chip{border:1px solid var(--border);background:var(--chip);border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:500;color:var(--muted)}
+  .mini-chip:hover,.mini-chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .dropdown{position:absolute;left:0;right:0;top:48px;background:#fff;border:1.5px solid var(--border);border-radius:14px;box-shadow:0 10px 24px rgba(43,33,24,.14);z-index:20;overflow:hidden;display:none}
+  .dropdown.open{display:block}
+  .dropdown button{width:100%;border:0;background:#fff;padding:10px 12px;text-align:left;font-size:13px;border-bottom:1px solid var(--chip);display:flex;justify-content:space-between;align-items:center}
+  .dropdown button:last-child{border-bottom:0}
+  .dropdown button:hover{background:var(--paper)}
+  .drawer{background:#fff;border:1.5px solid var(--border);border-radius:18px;padding:12px;display:none;flex-direction:column;gap:10px}
+  .drawer.open{display:flex}
+  .bar-bg{height:8px;border-radius:4px;background:var(--chip);overflow:hidden;margin-top:4px}
+  .bar-fill{height:100%;border-radius:4px;background:var(--leaf)}
+  .modal-bg{position:absolute;inset:0;background:rgba(43,33,24,.45);display:none;align-items:flex-end;z-index:30}
+  .modal-bg.open{display:flex}
+  .modal-card{width:100%;max-height:86%;background:var(--paper);border-radius:28px 28px 0 0;padding:18px 20px 24px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+  .field-doc{background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:14px;font-size:13px;line-height:1.55;white-space:pre-wrap;color:var(--ink)}
+  .surv-card{background:#fff;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:9px;border:1px solid var(--chip)}
+  .status-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  .status-pills button{border:1px solid var(--border);background:var(--paper);border-radius:9px;padding:6px 4px;font-size:11.5px;font-weight:500;color:var(--muted)}
+  .status-pills button[data-st="thriving"].on{background:var(--ok-bg);border-color:var(--leaf);color:#2E421F;font-weight:600}
+  .status-pills button[data-st="care"].on{background:var(--warn-bg);border-color:var(--clay);color:var(--warn);font-weight:600}
+  .status-pills button[data-st="replaced"].on{background:var(--chip);border-color:var(--ink);color:var(--ink);font-weight:600}
+  .badge-due{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
+  .badge-due.now{background:var(--warn-bg);color:var(--warn)}
+  .badge-due.soon{background:var(--ok-bg);color:#2E421F}
+  .badge-due.later{background:var(--chip);color:var(--soft)}
+  .photo-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;border-top:1px dashed var(--chip)}
+  .photo-thumb{width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0}
+  @media print{
+    body{background:#fff}
+    .phone{width:100%;height:auto;box-shadow:none;border-radius:0}
+    .screen,.proto{display:none!important}
+    .modal-bg.open{position:static;background:#fff;display:block}
+    .modal-card{max-height:none;padding:0}
+    .no-print{display:none!important}
+  }
 </style>
 </head>
 <body>
 <main class="phone" aria-live="polite">
-  <div class="proto">PROTOTYPE · SAMPLE DATA</div>
+  <div class="proto" id="dataModeBadge">LIVE CLIMATE · OPEN-METEO + SOIL</div>
 
   <!-- 1. Plot input -->
   <section class="screen active" id="s-input" aria-label="Describe your plot">
-    <div class="brand">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4A6535" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/><path d="M8 21h8"/></svg>
-      Root Access
+    <div class="brand-row">
+      <div class="brand">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4A6535" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/><path d="M8 21h8"/></svg>
+        Root Access
+      </div>
+      <button type="button" class="pill-btn" id="openSurvivalBtn" title="Track planted saplings">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4A6535" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
+        Survival (<span id="savedPlanCount">0</span>)
+      </button>
     </div>
-    <h1 style="margin:4px 0 0;font-weight:400;font-size:34px;line-height:1.1;letter-spacing:-.5px">Which tree will<br>survive here?</h1>
-    <p class="lead">Pin your plot. We read its sun, rain and soil, then match native trees that can live on it.</p>
 
-    <div style="height:150px;border-radius:24px;background:var(--map);position:relative;overflow:hidden;flex-shrink:0">
-      <svg width="100%" height="150" viewBox="0 0 342 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 110 C80 90 140 130 220 100 S320 70 342 85" stroke="#CDB998" stroke-width="14" fill="none"/><path d="M60 0 L90 150" stroke="#D6C5A8" stroke-width="10"/><rect x="150" y="34" width="90" height="56" rx="8" fill="#C9D3B4" stroke="#4A6535" stroke-width="2" stroke-dasharray="5 4"/></svg>
-      <div class="pin" style="left:180px;top:40px"></div>
-    </div>
     <div>
-      <label for="loc" class="label">Plot location</label>
-      <input id="loc" value="Malviya Nagar, Jaipur" style="margin-top:6px;width:100%;height:46px;border-radius:14px;border:1.5px solid #D6C5A8;background:#fff;padding:0 14px;font-size:15px">
+      <h1 style="margin:2px 0 6px;font-weight:400;font-size:31px;line-height:1.1;letter-spacing:-.5px">Which tree will<br>survive here?</h1>
+      <p class="lead">Pin your plot. We read live rainfall, temperature, sun and soil to match native trees built to survive.</p>
     </div>
-    <div>
-      <label for="sun" class="label" style="display:flex;justify-content:space-between"><span>Direct sunlight</span><span id="sunVal" style="color:var(--clay)">7 hrs / day</span></label>
-      <input id="sun" type="range" min="1" max="12" value="7" style="margin-top:6px">
-    </div>
-    <div>
-      <div class="label" id="waterLbl">Watering you can manage</div>
-      <div class="seg" role="group" aria-labelledby="waterLbl" style="margin-top:6px" id="water">
-        <button type="button" data-v="0" aria-pressed="true">Rain only</button>
-        <button type="button" data-v="1" aria-pressed="false">Weekly</button>
-        <button type="button" data-v="2" aria-pressed="false">Daily</button>
+
+    <div id="miniPlotBox" style="height:126px;border-radius:20px;background:var(--map);position:relative;overflow:hidden;flex-shrink:0;cursor:crosshair;border:1.5px solid var(--border)" title="Tap anywhere on the plot to move pin">
+      <svg width="100%" height="126" viewBox="0 0 346 126" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path d="M0 95 C80 76 145 112 225 84 S320 58 346 72" stroke="#CDB998" stroke-width="13" fill="none"/>
+        <path d="M62 0 L90 126" stroke="#D6C5A8" stroke-width="9"/>
+        <rect x="135" y="24" width="106" height="64" rx="10" fill="#C9D3B4" stroke="#4A6535" stroke-width="2" stroke-dasharray="5 4"/>
+      </svg>
+      <div class="pin" id="miniPin" style="left:54%;top:56%"></div>
+      <div style="position:absolute;bottom:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none">
+        <span style="background:rgba(247,241,232,.92);padding:3px 8px;border-radius:8px;font-size:11px;font-weight:600" id="coordLabel">26.8549° N, 75.8243° E</span>
+        <span style="background:rgba(43,33,24,.78);color:#F7F1E8;padding:3px 8px;border-radius:8px;font-size:10.5px">Tap to pin</span>
       </div>
     </div>
+
+    <div style="position:relative">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+        <label for="loc" class="label">Plot location</label>
+        <button type="button" id="geoBtn" style="border:0;background:transparent;color:var(--clay);font-size:12px;font-weight:600;padding:0">Use GPS</button>
+      </div>
+      <input id="loc" class="input-box" value="Malviya Nagar, Jaipur" autocomplete="off" placeholder="Search city, campus or neighbourhood...">
+      <div class="dropdown" id="locDropdown" role="listbox"></div>
+      <div class="chip-row" style="margin-top:7px">
+        <button type="button" class="mini-chip active" data-preset="jaipur">Jaipur · Semi-arid</button>
+        <button type="button" class="mini-chip" data-preset="noida">Bennett Univ · Noida</button>
+        <button type="button" class="mini-chip" data-preset="delhi">Aravalli · Delhi</button>
+      </div>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <label for="sun" class="label">Direct sunlight</label>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span id="sunVal" style="font-size:13px;font-weight:600;color:var(--clay)">7 hrs / day</span>
+          <button type="button" id="toggleShadeBtn" style="border:1px solid var(--border);background:var(--chip);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:600">Estimate</button>
+        </div>
+      </div>
+      <input id="sun" type="range" min="1" max="12" value="7" style="margin-top:6px">
+      <div class="drawer" id="shadeDrawer" style="margin-top:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:12px;font-weight:600">Canopy &amp; sky shade estimator</span>
+          <button type="button" id="closeShadeBtn" style="border:0;background:transparent;font-size:12px;color:var(--soft)">Close</button>
+        </div>
+        <div class="seg" id="aspectSeg">
+          <button type="button" data-hrs="8" aria-pressed="false">South / Open</button>
+          <button type="button" data-hrs="6" aria-pressed="true">East / West</button>
+          <button type="button" data-hrs="3" aria-pressed="false">North / Wall</button>
+        </div>
+        <label class="ghost" style="height:38px;font-size:12px;cursor:pointer;text-align:center">
+          <input type="file" id="skyPhoto" accept="image/*" style="display:none">
+          Upload upward sky/canopy photo
+        </label>
+        <div id="skyResult" style="font-size:12px;color:var(--muted);display:none"></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:10px">
+      <div>
+        <div class="label" id="waterLbl" style="margin-bottom:5px">Watering capacity</div>
+        <div class="seg" role="group" aria-labelledby="waterLbl" id="water">
+          <button type="button" data-v="0" aria-pressed="true">Rain</button>
+          <button type="button" data-v="1" aria-pressed="false">Weekly</button>
+          <button type="button" data-v="2" aria-pressed="false">Daily</button>
+        </div>
+      </div>
+      <div>
+        <label for="plotType" class="label" style="display:block;margin-bottom:5px">Plot context</label>
+        <select id="plotType" class="input-box" style="height:40px;font-size:12.5px;padding:0 9px">
+          <option value="campus">Campus / Park</option>
+          <option value="roadside">Roadside / Curb</option>
+          <option value="courtyard">Near Building</option>
+          <option value="boundary">Farm / Boundary</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="button" id="toggleSoilBtn" style="border:0;background:transparent;padding:0;text-align:left;font-size:12px;font-weight:600;color:var(--soft);display:flex;align-items:center;gap:5px">
+      <span>+ Soil &amp; climate overrides (auto-fetched by default)</span>
+    </button>
+    <div class="drawer" id="soilDrawer">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div>
+          <label for="soilSelect" style="font-size:11.5px;font-weight:600;color:var(--soft)">Soil texture</label>
+          <select id="soilSelect" class="input-box" style="height:38px;font-size:12.5px;margin-top:3px">
+            <option value="auto">Auto (SoilGrids / Regional)</option>
+            <option value="Sandy loam">Sandy loam</option>
+            <option value="Alluvial loam">Alluvial loam</option>
+            <option value="Clay / Black">Clay / Black cotton</option>
+            <option value="Rocky / Laterite">Rocky / Gravelly</option>
+            <option value="Saline / Alkaline">Saline / Alkaline</option>
+          </select>
+        </div>
+        <div>
+          <label for="rainOverride" style="font-size:11.5px;font-weight:600;color:var(--soft)">Annual rain (mm)</label>
+          <input id="rainOverride" type="number" placeholder="Auto" class="input-box" style="height:38px;font-size:12.5px;margin-top:3px">
+        </div>
+      </div>
+    </div>
+
     <div style="flex:1"></div>
     <button class="primary" id="analyse">Analyse my plot</button>
   </section>
@@ -93,41 +228,73 @@
   <!-- 2. Loading -->
   <section class="screen loading" id="s-loading" aria-label="Analysing">
     <div class="spinner" aria-hidden="true"></div>
-    <h2 style="margin:20px 0 0;font-weight:400;font-size:26px">Reading your plot…</h2>
-    <p class="lead" id="loadStep">Checking rainfall</p>
+    <h2 style="margin:18px 0 4px;font-weight:400;font-size:25px">Reading your plot…</h2>
+    <p class="lead" id="loadStep">Fetching Open-Meteo rainfall</p>
+    <p style="font-size:12px;color:var(--soft);margin-top:4px" id="loadCoords"></p>
   </section>
 
   <!-- 3. Matches -->
   <section class="screen" id="s-matches" aria-label="Best matches">
-    <div style="display:flex;align-items:center;gap:12px">
-      <button class="icon-btn" data-go="s-input" aria-label="Back" style="background:var(--chip)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div style="font-size:13px;color:var(--soft);font-weight:500">Plot report · <span id="locOut"></span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        <button class="icon-btn" data-go="s-input" aria-label="Back" style="background:var(--chip)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div style="min-width:0">
+          <div style="font-size:12.5px;color:var(--soft);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="locOut"></div>
+          <div style="font-size:11px;color:var(--leaf);font-weight:600" id="sourceTag"></div>
+        </div>
+      </div>
+      <span class="tag" id="zoneBadge" style="flex-shrink:0"></span>
     </div>
-    <h2 id="headline" style="margin:0;font-weight:400;font-size:28px;line-height:1.15"></h2>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <div class="stat"><small>Sunlight</small><b id="stSun"></b></div>
-      <div class="stat"><small>Rainfall</small><b>~600 mm/yr</b></div>
-      <div class="stat"><small>Soil</small><b>Sandy loam*</b></div>
-      <div class="stat"><small>Watering</small><b id="stWater"></b></div>
+
+    <h2 id="headline" style="margin:0;font-weight:400;font-size:25px;line-height:1.16"></h2>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="stat"><small>Sunlight &amp; Peak Heat</small><b id="stSun"></b></div>
+      <div class="stat"><small>Annual Rainfall</small><b id="stRain"></b></div>
+      <div class="stat"><small>Soil Profile</small><b id="stSoil"></b></div>
+      <div class="stat"><small>Watering &amp; Context</small><b id="stWater"></b></div>
     </div>
-    <div class="eyebrow" style="margin-top:4px">Best matches · tap for details</div>
-    <div id="list" style="display:flex;flex-direction:column;gap:10px"></div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px">
+      <div class="eyebrow">Ranked species · tap for details</div>
+      <div class="chip-row" id="kindFilter">
+        <button type="button" class="mini-chip active" data-k="all">All (18)</button>
+        <button type="button" class="mini-chip" data-k="shade">Shade</button>
+        <button type="button" class="mini-chip" data-k="flower">Flower</button>
+        <button type="button" class="mini-chip" data-k="fruit">Fruit</button>
+      </div>
+    </div>
+
+    <div id="list" style="display:flex;flex-direction:column;gap:9px"></div>
     <div class="warnbox" id="avoid"></div>
-    <p style="margin:0;font-size:11px;color:var(--soft)">*Sample values. Live version pulls Open-Meteo, CHIRPS and SoilGrids.</p>
-    <button class="primary clay" id="toMap">See planting map</button>
+    <button class="primary clay" id="toMap">Open interactive planting map</button>
   </section>
 
   <!-- 4. Species detail -->
   <section class="screen" id="s-detail" aria-label="Species detail">
-    <button class="icon-btn" data-go="s-matches" aria-label="Back" style="background:var(--chip)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div id="dThumb" style="height:180px;border-radius:24px;display:flex;align-items:center;justify-content:center;flex-shrink:0"></div>
-    <div>
-      <h2 id="dName" style="margin:0;font-weight:600;font-size:32px"></h2>
-      <div id="dSci" style="font-size:14px;font-style:italic;color:var(--soft);margin-top:2px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <button class="icon-btn" data-go="s-matches" aria-label="Back" style="background:var(--chip)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="tag" id="dNativeBadge"></span>
     </div>
-    <div style="display:flex;align-items:baseline;gap:8px"><span id="dScore" style="font-size:36px;font-weight:600;color:var(--leaf)"></span><span style="color:var(--soft);font-size:14px">match for this plot</span></div>
+    <div id="dThumb" style="height:132px;border-radius:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0"></div>
+    <div>
+      <h2 id="dName" style="margin:0;font-weight:600;font-size:29px"></h2>
+      <div id="dSci" style="font-size:13.5px;font-style:italic;color:var(--soft);margin-top:2px"></div>
+    </div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between">
+      <div style="display:flex;align-items:baseline;gap:8px"><span id="dScore" style="font-size:34px;font-weight:600;color:var(--leaf)"></span><span style="color:var(--soft);font-size:13.5px">plot suitability</span></div>
+      <span style="font-size:12px;font-weight:600;color:var(--muted)" id="dSeason"></span>
+    </div>
     <p id="dWhy" class="lead"></p>
-    <div id="dTags" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+
+    <div style="background:#fff;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px" id="dBreakdown"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="stat"><small>Pit &amp; Spacing</small><b id="dPit" style="font-size:13.5px"></b></div>
+      <div class="stat"><small>Mature Canopy &amp; CO₂</small><b id="dCanopy" style="font-size:13.5px"></b></div>
+    </div>
+
+    <div id="dTags" style="display:flex;gap:7px;flex-wrap:wrap"></div>
     <div style="flex:1"></div>
     <button class="primary" id="dAdd">Add to planting map</button>
   </section>
@@ -135,164 +302,1009 @@
   <!-- 5. Map -->
   <section class="screen" id="s-map" aria-label="Planting map" style="padding:0;background:var(--map)">
     <svg width="100%" height="100%" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0" aria-hidden="true">
-      <path d="M-20 300 C100 260 200 340 410 280" stroke="#D2BFA0" stroke-width="40" fill="none"/>
-      <path d="M120 -10 L170 520" stroke="#D2BFA0" stroke-width="26"/>
-      <rect x="190" y="120" width="170" height="130" rx="14" fill="#CBB79A"/>
-      <text x="275" y="190" text-anchor="middle" font-size="12" fill="#5A4A3B" font-family="Inter">Building</text>
-      <rect x="30" y="340" width="330" height="200" rx="20" fill="#D5DEC0" stroke="#4A6535" stroke-width="2" stroke-dasharray="6 5"/>
+      <path d="M-20 270 C100 235 205 305 410 250" stroke="#D2BFA0" stroke-width="34" fill="none"/>
+      <text x="84" y="264" font-size="10" fill="#6B5A48" font-family="Inter" transform="rotate(-8 84 264)">Access path</text>
+      <path d="M110 -10 L155 520" stroke="#D2BFA0" stroke-width="22"/>
+      <line x1="25" y1="315" x2="365" y2="315" stroke="#5B8FA8" stroke-width="3" stroke-dasharray="6 4"/>
+      <text x="34" y="309" font-size="10" fill="#3E6B80" font-family="Inter" font-weight="600">Water pipeline (keep 4 m clear)</text>
+      <rect x="200" y="105" width="162" height="118" rx="14" fill="#CBB79A" stroke="#9C876A" stroke-width="1.5"/>
+      <text x="281" y="168" text-anchor="middle" font-size="12" fill="#5A4A3B" font-family="Inter" font-weight="600">Building / Wall</text>
+      <rect x="26" y="328" width="338" height="215" rx="20" fill="#D5DEC0" stroke="#4A6535" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="195" y="346" text-anchor="middle" font-size="10.5" fill="#4A6535" font-family="Inter" font-weight="600">PLANTING ZONE · DRAG SPOTS TO POSITION</text>
     </svg>
+
+    <div id="canopyLayer" style="position:absolute;inset:0;pointer-events:none"></div>
     <div id="spots" style="position:absolute;inset:0"></div>
-    <div style="position:absolute;top:48px;left:20px;right:20px;display:flex;justify-content:space-between">
+
+    <div style="position:absolute;top:40px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:6">
       <button class="icon-btn" data-go="s-matches" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div style="background:var(--paper);border-radius:24px;padding:0 16px;display:flex;align-items:center;font-size:13px;font-weight:600" id="spotCount"></div>
+      <div style="background:var(--paper);border-radius:20px;padding:7px 13px;font-size:12.5px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.08)" id="spotCount"></div>
+      <button type="button" class="pill-btn" id="toggleCanopyBtn" style="background:var(--paper)">Canopy</button>
     </div>
+
     <div class="sheet">
-      <div style="width:40px;height:4px;border-radius:2px;background:#CDB998;align-self:center"></div>
-      <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <span class="serif" style="font-size:23px;font-weight:600" id="mName"></span>
-        <span style="font-size:13px;color:var(--leaf);font-weight:600" id="mSun"></span>
+      <div style="width:38px;height:4px;border-radius:2px;background:#CDB998;align-self:center"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div style="min-width:0">
+          <span class="serif" style="font-size:21px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="mName"></span>
+          <span style="font-size:12px;color:var(--leaf);font-weight:600" id="mSun"></span>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <button type="button" class="mini-chip" id="addSpotBtn">+ Spot</button>
+          <button type="button" class="mini-chip" id="removeSpotBtn">Remove</button>
+        </div>
       </div>
-      <p class="lead" id="mTip" style="font-size:14px"></p>
-      <div style="display:flex;gap:16px;font-size:12px;color:var(--muted)">
-        <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:5px;background:var(--leaf)"></span>Shade trees</span>
-        <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:5px;background:var(--clay)"></span>Flowering</span>
+
+      <div id="mAlert" class="warnbox" style="display:none;padding:8px 11px;font-size:12px"></div>
+      <p class="lead" id="mTip" style="font-size:13px"></p>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted)">
+        <div style="display:flex;gap:12px">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:9px;height:9px;border-radius:5px;background:var(--leaf)"></span>Shade</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:9px;height:9px;border-radius:5px;background:var(--clay)"></span>Flower</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:9px;height:9px;border-radius:5px;background:#8E6B23"></span>Fruit</span>
+        </div>
+        <span style="font-weight:600;color:var(--soft)" id="mTotals"></span>
       </div>
-      <button class="primary" id="share">Share plan with gardener</button>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="ghost" id="savePlanBtn">Save &amp; track survival</button>
+        <button class="primary" id="share" style="height:44px;font-size:13.5px">Gardener field sheet</button>
+      </div>
     </div>
   </section>
+
+  <!-- 6. Survival Tracker -->
+  <section class="screen" id="s-survival" aria-label="Sapling survival tracker">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="icon-btn" data-go="s-input" aria-label="Back" style="background:var(--chip)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div>
+          <h2 style="margin:0;font-weight:400;font-size:23px">Survival Tracker</h2>
+          <div style="font-size:11.5px;color:var(--soft)">SDG 15 · 3, 6 &amp; 12-month check-ins</div>
+        </div>
+      </div>
+      <span class="tag" id="survivalRateBadge">0% alive</span>
+    </div>
+
+    <div id="savedPlansRow" class="chip-row"></div>
+
+    <div style="background:#fff;border:1px solid var(--chip);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px" id="reminderBox">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <label for="plantDateInput" style="font-size:12px;font-weight:600;color:var(--muted)">Planted on</label>
+        <input type="date" id="plantDateInput" style="border:1px solid var(--border);border-radius:9px;padding:4px 8px;font-size:12px;background:var(--paper)">
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span id="milestoneDueText" style="font-size:12px;color:var(--ink);font-weight:500"></span>
+        <span id="milestoneDueBadge" class="badge-due later"></span>
+      </div>
+      <button type="button" class="ghost" id="downloadIcsBtn" style="height:34px;font-size:12px">Add 3m, 6m &amp; 12m calendar reminders (.ics)</button>
+    </div>
+
+    <div class="seg" id="milestoneSeg">
+      <button type="button" data-m="3m" aria-pressed="true">3 months</button>
+      <button type="button" data-m="6m" aria-pressed="false">6 months</button>
+      <button type="button" data-m="12m" aria-pressed="false">12 months</button>
+    </div>
+
+    <div id="survivalBody" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div style="flex:1"></div>
+    <button type="button" class="ghost" id="deletePlanBtn" style="color:var(--clay);border-color:var(--warn-bg)">Delete selected plan</button>
+  </section>
+
+  <!-- Field Sheet Modal -->
+  <div class="modal-bg" id="sheetModal" role="dialog" aria-modal="true" aria-label="Gardener field sheet">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0;font-size:21px;font-weight:600">Gardener Field Sheet</h3>
+        <button type="button" class="icon-btn no-print" id="closeModalBtn" aria-label="Close" style="background:var(--chip);width:36px;height:36px">✕</button>
+      </div>
+      <div class="seg seg-2 no-print" id="langSeg">
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="hi" aria-pressed="false">हिंदी (गार्डनर गाइड)</button>
+      </div>
+      <div class="field-doc" id="fieldDocText"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" class="no-print">
+        <button type="button" class="primary" id="copyPlanBtn" style="height:46px;font-size:13.5px">Copy text</button>
+        <button type="button" class="primary leaf" id="waShareBtn" style="height:46px;font-size:13.5px">WhatsApp / Share</button>
+      </div>
+      <button type="button" class="ghost no-print" onclick="window.print()" style="height:42px;font-size:13px">Print field sheet</button>
+    </div>
+  </div>
 </main>
 
 <script>
-// Species needs: minSun (h/day), water (0 rain-only ok, 1 weekly, 2 daily), native to semi-arid Rajasthan
 const SPECIES = [
-  {id:'khejri', adj:0, name:'Khejri', sci:'Prosopis cineraria · Rajasthan state tree', minSun:6, water:0, native:true, kind:'shade',
-   why:'Deep taproot reaches groundwater, so it survives long dry spells once settled. Gives light shade and fodder.', tags:['Very low water','Heat hardy','Fixes nitrogen']},
-  {id:'rohida', adj:-4, name:'Rohida', sci:'Tecomella undulata', minSun:6, water:0, native:true, kind:'flower',
-   why:'Native desert tree with orange spring flowers that draw bees and birds. Handles sandy soil well.', tags:['Low water','Flowers in spring','Pollinators']},
-  {id:'babool', adj:-6, name:'Desi Babool', sci:'Vachellia nilotica', minSun:6, water:0, native:true, kind:'shade',
-   why:'Tough, fast and nitrogen-fixing. Thorny, so better for boundaries than play areas.', tags:['Low water','Thorny','Boundary tree']},
-  {id:'neem', adj:0, name:'Neem', sci:'Azadirachta indica', minSun:4, water:1, native:true, kind:'shade',
-   why:'Wide, dense shade for paths and parking. Needs some water in its first two summers.', tags:['Low–medium water','Dense shade','Fast growing']},
-  {id:'ber', adj:-9, name:'Ber', sci:'Ziziphus mauritiana', minSun:7, water:0, native:true, kind:'shade',
-   why:'Hardy fruit tree for full-sun plots. Fruit attracts birds. Shade lowers its fit.', tags:['Low water','Edible fruit','Needs full sun']},
-  {id:'arjun', adj:-2, name:'Arjun', sci:'Terminalia arjuna', minSun:5, water:2, native:true, kind:'shade',
-   why:'Large native shade tree, but it prefers moist soil, so it needs regular watering in Jaipur.', tags:['Medium–high water','Large canopy']},
-  {id:'gulmohar', adj:0, name:'Gulmohar', sci:'Delonix regia · not native', minSun:6, water:2, native:false, kind:'flower',
-   why:'Popular for its red flowers but not native and thirsty in a semi-arid city.', tags:['High water','Not native']},
-  {id:'ashoka', adj:0, name:'Ashoka', sci:'Polyalthia longifolia · not native', minSun:3, water:2, native:false, kind:'shade',
-   why:'Common ornamental that needs steady watering and gives little habitat.', tags:['High water','Not native']},
+  {id:'khejri', name:'Khejri', hi:'खेजड़ी', sci:'Prosopis cineraria · Rajasthan state tree', minSun:6, maxRain:850, water:0, native:true, kind:'shade',
+   soils:['Sandy loam','Alluvial loam','Saline / Alkaline','Rocky / Laterite'], roots:'deep', canopyM:8, co2Kg:22, pit:'60×60×60 cm', spacingM:7, season:'Jul–Aug (Monsoon)',
+   why:'Deep taproot reaches groundwater up to 20 m down, surviving multi-year droughts while fixing nitrogen and enriching nearby crops.',
+   hiTip:'गहरी जड़ें, बहुत कम पानी चाहिए। दीवार से 6 मीटर दूर लगाएं।',
+   tags:['Extreme drought hardy','Fixes nitrogen','State tree of Rajasthan']},
+  {id:'rohida', name:'Rohida', hi:'रोहिड़ा', sci:'Tecomella undulata · Marwar Teak', minSun:6, maxRain:800, water:0, native:true, kind:'flower',
+   soils:['Sandy loam','Rocky / Laterite','Alluvial loam'], roots:'moderate', canopyM:6, co2Kg:16, pit:'60×60×60 cm', spacingM:5, season:'Jul–Aug',
+   why:'Arid-adapted native tree with vibrant orange-yellow spring blooms that feed sunbirds and native bees in sandy, low-water plots.',
+   hiTip:'रेतीली मिट्टी के लिए उत्तम, वसंत में नारंगी फूल आते हैं।',
+   tags:['Low water','Spring blossoms','Pollinator magnet']},
+  {id:'neem', name:'Neem', hi:'नीम', sci:'Azadirachta indica', minSun:5, maxRain:1400, water:1, native:true, kind:'shade',
+   soils:['Sandy loam','Alluvial loam','Clay / Black','Rocky / Laterite','Saline / Alkaline'], roots:'moderate', canopyM:10, co2Kg:28, pit:'60×60×60 cm', spacingM:7, season:'Jul–Sep',
+   why:'Resilient broad-canopy shade tree across northern and central India. Needs weekly watering in its first two summers, then thrives on rain.',
+   hiTip:'पहले दो गर्मियों में हफ्ते में एक बार पानी दें, फिर घनी छाया देगा।',
+   tags:['Dense cooling shade','Pest-repellent leaf litter','Tough urban native']},
+  {id:'babool', name:'Desi Babool', hi:'देसी बबूल', sci:'Vachellia nilotica', minSun:6, maxRain:1100, water:0, native:true, kind:'shade',
+   soils:['Sandy loam','Clay / Black','Saline / Alkaline','Alluvial loam'], roots:'deep', canopyM:8, co2Kg:21, pit:'45×45×45 cm', spacingM:6, season:'Jul–Aug',
+   why:'Fast-establishing nitrogen fixer for tough, alkaline or boundary soils. Thorny branches deter grazing livestock naturally.',
+   hiTip:'कांटेदार पेड़ है, बाउंड्री या खुले किनारों पर लगाएं।',
+   tags:['Zero-irrigation once settled','Alkaline soil tolerant','Thorny boundary']},
+  {id:'ber', name:'Ber (Indian Jujube)', hi:'बेर', sci:'Ziziphus mauritiana', minSun:7, maxRain:1000, water:0, native:true, kind:'fruit',
+   soils:['Sandy loam','Rocky / Laterite','Alluvial loam','Saline / Alkaline'], roots:'deep', canopyM:6, co2Kg:17, pit:'60×60×60 cm', spacingM:5, season:'Jul–Aug',
+   why:'Drought-hardy native fruit tree that produces nutritious fruit in winter and supports birds and pollinators with minimal water.',
+   hiTip:'पूरी धूप में लगाएं, कम पानी में भी मीठे फल देता है।',
+   tags:['Edible native fruit','Full sun lover','Very low water']},
+  {id:'amaltas', name:'Amaltas (Golden Shower)', hi:'अमलतास', sci:'Cassia fistula · Indian Laburnum', minSun:6, maxRain:1600, water:1, native:true, kind:'flower',
+   soils:['Alluvial loam','Sandy loam','Rocky / Laterite','Clay / Black'], roots:'moderate', canopyM:7, co2Kg:19, pit:'60×60×60 cm', spacingM:5, season:'Jul–Aug',
+   why:'Drought-tolerant native ornamental prized for cascading yellow summer flowers and compact root spread safe near pathways.',
+   hiTip:'रास्तों के किनारे लगाने के लिए सुरक्षित, गर्मियों में पीले फूल आते हैं।',
+   tags:['Compact roots','Summer yellow blooms','Pathway safe']},
+  {id:'palash', name:'Palash (Flame of the Forest)', hi:'पलाश', sci:'Butea monosperma', minSun:6, maxRain:1500, water:0, native:true, kind:'flower',
+   soils:['Clay / Black','Alluvial loam','Rocky / Laterite','Saline / Alkaline'], roots:'moderate', canopyM:8, co2Kg:20, pit:'60×60×60 cm', spacingM:6, season:'Jul–Aug',
+   why:'Iconic dry-deciduous native that thrives in hard clay and rocky soils, erupting in bright orange-red flowers before summer.',
+   hiTip:'कठोर या चिकनी मिट्टी में भी आसानी से उगता है।',
+   tags:['Clay & rocky soil specialist','Bright spring flowers','Butterfly host']},
+  {id:'jamun', name:'Jamun', hi:'जामुन', sci:'Syzygium cumini', minSun:5, maxRain:2200, water:1, native:true, kind:'fruit',
+   soils:['Alluvial loam','Clay / Black','Sandy loam'], roots:'spreading', canopyM:11, co2Kg:30, pit:'75×75×75 cm', spacingM:8, season:'Jul–Sep',
+   why:'Long-lived evergreen fruit and shade tree suited to Indo-Gangetic plains and campuses with moderate monsoon or supplemental water.',
+   hiTip:'बड़ी जगह में लगाएं, गर्मियों में जामुन और घनी छाया देता है।',
+   tags:['Evergreen canopy','Edible fruit','High carbon capture']},
+  {id:'kachnar', name:'Kachnar', hi:'कचनार', sci:'Bauhinia variegata', minSun:5, maxRain:1800, water:1, native:true, kind:'flower',
+   soils:['Alluvial loam','Sandy loam','Rocky / Laterite'], roots:'compact', canopyM:6, co2Kg:16, pit:'60×60×60 cm', spacingM:4.5, season:'Jul–Aug',
+   why:'Compact native flowering tree ideal for smaller courtyards and institutional lawns where large spreading roots would be risky.',
+   hiTip:'छोटे आंगन या दीवार के पास लगाने के लिए अच्छा विकल्प।',
+   tags:['Courtyard friendly','Compact rootball','Pink-white blooms']},
+  {id:'sahjan', name:'Sahjan (Drumstick)', hi:'सहजन', sci:'Moringa oleifera', minSun:6, maxRain:1400, water:1, native:true, kind:'fruit',
+   soils:['Sandy loam','Alluvial loam','Rocky / Laterite'], roots:'compact', canopyM:5, co2Kg:14, pit:'45×45×45 cm', spacingM:4, season:'Jun–Aug',
+   why:'Fast-growing native nutrition powerhouse with nutrient-dense pods and leaves, soft wood and non-invasive roots.',
+   hiTip:'तेजी से बढ़ता है, जड़ें दीवार को नुकसान नहीं पहुंचातीं।',
+   tags:['Fast growing','Nutrient-rich pods','Safe near walls']},
+  {id:'pilkhan', name:'Pilkhan', hi:'पिलखन', sci:'Ficus virens', minSun:5, maxRain:2000, water:1, native:true, kind:'shade',
+   soils:['Alluvial loam','Clay / Black','Sandy loam'], roots:'spreading', canopyM:12, co2Kg:34, pit:'75×75×75 cm', spacingM:9, season:'Jul–Aug',
+   why:'Premier native avenue and campus shade tree with copper-pink spring leaves and abundant figs for urban birds.',
+   hiTip:'पाइपलाइन और दीवार से कम से कम 7 मीटर दूर लगाएं।',
+   tags:['Keystone bird habitat','Broad campus shade','Copper spring foliage']},
+  {id:'peepal', name:'Peepal', hi:'पीपल', sci:'Ficus religiosa', minSun:5, maxRain:2400, water:1, native:true, kind:'shade',
+   soils:['Alluvial loam','Clay / Black','Sandy loam','Rocky / Laterite'], roots:'aggressive', canopyM:14, co2Kg:38, pit:'75×75×75 cm', spacingM:10, season:'Jul–Aug',
+   why:'Unmatched native biodiversity and oxygen powerhouse for large open parks, but aggressive roots require wide clearance from structures.',
+   hiTip:'केवल खुले मैदान या पार्क में लगाएं—दीवार या पाइप के पास बिल्कुल नहीं।',
+   tags:['Highest biodiversity value','Needs 8 m+ wall clearance','Centuries-long lifespan']},
+  {id:'bargad', name:'Bargad (Banyan)', hi:'बरगद', sci:'Ficus benghalensis', minSun:6, maxRain:2400, water:1, native:true, kind:'shade',
+   soils:['Alluvial loam','Clay / Black','Sandy loam'], roots:'aggressive', canopyM:16, co2Kg:42, pit:'90×90×90 cm', spacingM:12, season:'Jul–Aug',
+   why:'India’s national tree—creates a cool microclimate for entire campuses, suited strictly to expansive open grounds.',
+   hiTip:'बहुत बड़ा फैलता है, केवल बड़े खुले परिसर में लगाएं।',
+   tags:['National tree of India','Massive cooling canopy','Open grounds only']},
+  {id:'arjun', name:'Arjun', hi:'अर्जुन', sci:'Terminalia arjuna', minSun:5, maxRain:2500, water:2, native:true, kind:'shade',
+   soils:['Alluvial loam','Clay / Black'], roots:'spreading', canopyM:11, co2Kg:31, pit:'75×75×75 cm', spacingM:8, season:'Jul–Sep',
+   why:'Majestic riparian native with buttressed white bark; thrives near ponds, swales or regularly irrigated campus lawns.',
+   hiTip:'नमी वाली जगह या नियमित पानी मिलने पर ही अच्छा बढ़ता है।',
+   tags:['Loves moist soil','Medicinal bark','Rain-garden ideal']},
+  {id:'semal', name:'Semal (Silk Cotton)', hi:'सेमल', sci:'Bombax ceiba', minSun:6, maxRain:2200, water:1, native:true, kind:'flower',
+   soils:['Alluvial loam','Sandy loam','Clay / Black'], roots:'spreading', canopyM:11, co2Kg:29, pit:'75×75×75 cm', spacingM:8, season:'Jul–Aug',
+   why:'Tall native tree whose crimson cup-shaped winter-spring flowers act as a vital nectar station for birds and squirrels.',
+   hiTip:'खुली जगह में लगाएं, वसंत में बड़े लाल फूल आते हैं।',
+   tags:['Crimson nectar flowers','Tall native landmark','Bird & squirrel magnet']},
+  {id:'gulmohar', name:'Gulmohar', hi:'गुलमोहर', sci:'Delonix regia · Madagascar native', minSun:6, maxRain:2200, water:2, native:false, kind:'flower',
+   soils:['Alluvial loam','Sandy loam'], roots:'shallow', canopyM:9, co2Kg:20, pit:'60×60×60 cm', spacingM:7, season:'Jul–Aug',
+   why:'Widely planted for red blooms, but non-native, water-demanding in semi-arid cities, and prone to shallow root uplift and storm limb snap.',
+   hiTip:'गैर-देशी पेड़, ज्यादा पानी मांगता है और तेज हवा में टूट सकता है।',
+   tags:['High water demand','Not native to India','Shallow roots']},
+  {id:'ashoka', name:'False Ashoka', hi:'नकली अशोक', sci:'Monoon longifolium · Sri Lanka native', minSun:3, maxRain:2400, water:2, native:false, kind:'shade',
+   soils:['Alluvial loam'], roots:'compact', canopyM:4, co2Kg:12, pit:'45×45×45 cm', spacingM:3, season:'Jul–Aug',
+   why:'Common boundary columnar tree that requires steady irrigation in dry zones while offering minimal shade or local bird habitat.',
+   hiTip:'कम छाया देता है और सूखे इलाकों में बार-बार पानी मांगता है।',
+   tags:['Needs steady watering','Minimal shade','Not native']},
+  {id:'conocarpus', name:'Conocarpus', hi:'कोनोकार्पस', sci:'Conocarpus erectus · Invasive coastal exotic', minSun:6, maxRain:2000, water:2, native:false, kind:'shade',
+   soils:['Saline / Alkaline','Alluvial loam'], roots:'aggressive', canopyM:6, co2Kg:14, pit:'Avoid', spacingM:6, season:'Not recommended',
+   why:'Banned or restricted across several Indian states (including Gujarat, Telangana & Rajasthan drives) for choking underground pipes, allergenic pollen and zero wildlife value.',
+   hiTip:'इसे न लगाएं—जड़ें पाइपलाइन जाम करती हैं और पराग से एलर्जी होती है।',
+   tags:['Avoid · Pipe-damaging roots','Allergenic pollen','Banned in several states']}
 ];
-const COLORS = {shade:{bg:'#C9D3B4',fg:'#4A6535'}, flower:{bg:'#F0C9A8',fg:'#9E4423'}};
+
+const PRESETS = {
+  jaipur: {name:'Malviya Nagar, Jaipur', lat:26.8549, lon:75.8243, rain:595, peakTemp:41.5, soil:'Sandy loam', sun:7, water:0, px:54, py:56},
+  noida:  {name:'Bennett University, Greater Noida', lat:28.4506, lon:77.5842, rain:790, peakTemp:40.2, soil:'Alluvial loam', sun:7, water:1, px:62, py:48},
+  delhi:  {name:'Aravalli Biodiversity Park, Delhi', lat:28.5562, lon:77.1526, rain:740, peakTemp:40.8, soil:'Rocky / Laterite', sun:8, water:0, px:44, py:42}
+};
+
+const COLORS = {
+  shade:{bg:'#C9D3B4',fg:'#4A6535'},
+  flower:{bg:'#F0C9A8',fg:'#9E4423'},
+  fruit:{bg:'#EAD8A8',fg:'#8E6B23'}
+};
 const ICON = {
-  shade:(c,s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" aria-hidden="true"><path d="M12 22V12"/><circle cx="12" cy="8" r="6"/></svg>`,
-  flower:(c,s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>`
+  shade:(c,s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" aria-hidden="true"><path d="M12 22V12"/><circle cx="12" cy="8" r="6"/></svg>`,
+  flower:(c,s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>`,
+  fruit:(c,s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" aria-hidden="true"><path d="M12 6c0-2 2-3 4-3"/><circle cx="12" cy="14" r="6"/></svg>`
 };
 const WATER_TXT = ['Rain only','Weekly','Daily'];
-const state = {sun:7, water:0, results:[], picked:null, mapIds:[], spot:0};
+const CONTEXT_TXT = {campus:'Campus / Park', roadside:'Roadside', courtyard:'Near Building', boundary:'Boundary'};
 
-// Prototype scoring: simple rule-based fit, not validated.
-function score(sp){
-  let s = 96 + (sp.adj || 0);
-  if (state.sun < sp.minSun) s -= (sp.minSun - state.sun) * 9;
-  if (state.water < sp.water) s -= (sp.water - state.water) * 30;
-  if (!sp.native) s -= 15;
-  if (sp.water > 0) s -= sp.water * 3;
-  return Math.max(5, Math.min(98, Math.round(s)));
-}
+const DEFAULT_SPOTS = [
+  {x:22, y:47}, {x:48, y:56}, {x:76, y:46}, {x:80, y:59}, {x:30, y:59}, {x:60, y:45}
+];
+
+const state = {
+  lat: 26.8549, lon: 75.8243,
+  sun: 7, water: 0, context: 'campus',
+  rain: 595, peakTemp: 41.5, soil: 'Sandy loam',
+  dataSource: 'Live Open-Meteo + SoilGrids',
+  filter: 'all',
+  results: [], picked: null,
+  spots: [], activeSpot: 0, showCanopy: true,
+  sheetLang: 'en',
+  savedPlans: [], selectedPlanId: null, milestone: '3m'
+};
 
 const $ = id => document.getElementById(id);
+
+function loadSavedPlans(){
+  try{
+    state.savedPlans = JSON.parse(localStorage.getItem('rootAccessPlans_v1') || '[]');
+  }catch(e){ state.savedPlans = []; }
+  $('savedPlanCount').textContent = state.savedPlans.length;
+}
+function persistPlans(){
+  try{ localStorage.setItem('rootAccessPlans_v1', JSON.stringify(state.savedPlans)); }catch(e){}
+  $('savedPlanCount').textContent = state.savedPlans.length;
+}
+
 function go(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id===id));
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
+// Plot pin interaction
+function updateCoordLabel(){
+  $('coordLabel').textContent = `${Math.abs(state.lat).toFixed(4)}° ${state.lat>=0?'N':'S'}, ${Math.abs(state.lon).toFixed(4)}° ${state.lon>=0?'E':'W'}`;
+}
+$('miniPlotBox').onclick = e => {
+  const rect = $('miniPlotBox').getBoundingClientRect();
+  const rx = Math.max(0.08, Math.min(0.92, (e.clientX - rect.left) / rect.width));
+  const ry = Math.max(0.14, Math.min(0.86, (e.clientY - rect.top) / rect.height));
+  $('miniPin').style.left = (rx * 100) + '%';
+  $('miniPin').style.top = (ry * 100) + '%';
+  state.lon = +(state.lon + (rx - 0.5) * 0.04).toFixed(4);
+  state.lat = +(state.lat - (ry - 0.5) * 0.04).toFixed(4);
+  updateCoordLabel();
+};
+
+// Presets
+document.querySelectorAll('[data-preset]').forEach(btn=>{
+  btn.onclick = () => {
+    document.querySelectorAll('[data-preset]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const p = PRESETS[btn.dataset.preset];
+    $('loc').value = p.name;
+    state.lat = p.lat; state.lon = p.lon;
+    state.sun = p.sun; $('sun').value = p.sun; $('sunVal').textContent = p.sun + ' hrs / day';
+    state.water = p.water;
+    $('water').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', +x.dataset.v === p.water));
+    $('miniPin').style.left = p.px + '%';
+    $('miniPin').style.top = p.py + '%';
+    updateCoordLabel();
+  };
+});
+
+// Live Geocoding autocomplete (Open-Meteo Geocoding API)
+let geoTimer = null;
+$('loc').oninput = e => {
+  clearTimeout(geoTimer);
+  const q = e.target.value.trim();
+  if (q.length < 3) { $('locDropdown').classList.remove('open'); return; }
+  geoTimer = setTimeout(async () => {
+    try{
+      const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=en&format=json`);
+      const data = await res.json();
+      if (!data.results || !data.results.length) { $('locDropdown').classList.remove('open'); return; }
+      $('locDropdown').innerHTML = data.results.map((r,idx)=>`
+        <button type="button" data-idx="${idx}">
+          <span><b>${r.name}</b>${r.admin1 ? ', '+r.admin1 : ''}${r.country ? ' · '+r.country : ''}</span>
+          <span style="font-size:11px;color:var(--soft)">${r.latitude.toFixed(2)}°, ${r.longitude.toFixed(2)}°</span>
+        </button>`).join('');
+      $('locDropdown').classList.add('open');
+      $('locDropdown').querySelectorAll('button').forEach(b=>{
+        b.onclick = () => {
+          const item = data.results[+b.dataset.idx];
+          $('loc').value = [item.name, item.admin1].filter(Boolean).join(', ');
+          state.lat = +item.latitude.toFixed(4);
+          state.lon = +item.longitude.toFixed(4);
+          updateCoordLabel();
+          $('locDropdown').classList.remove('open');
+        };
+      });
+    }catch(err){ $('locDropdown').classList.remove('open'); }
+  }, 320);
+};
+document.addEventListener('click', e => {
+  if (!e.target.closest('#loc') && !e.target.closest('#locDropdown')) $('locDropdown').classList.remove('open');
+});
+
+// Browser GPS
+$('geoBtn').onclick = () => {
+  if (!navigator.geolocation) return;
+  $('geoBtn').textContent = 'Locating…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    state.lat = +pos.coords.latitude.toFixed(4);
+    state.lon = +pos.coords.longitude.toFixed(4);
+    $('loc').value = `Pinned Plot (${state.lat.toFixed(3)}°N, ${state.lon.toFixed(3)}°E)`;
+    updateCoordLabel();
+    $('geoBtn').textContent = 'GPS pinned';
+  }, () => { $('geoBtn').textContent = 'Use GPS'; }, {timeout:6000});
+};
+
+// Sunlight & canopy photo estimator
 $('sun').oninput = e => { state.sun = +e.target.value; $('sunVal').textContent = state.sun + ' hrs / day'; };
+$('toggleShadeBtn').onclick = () => $('shadeDrawer').classList.toggle('open');
+$('closeShadeBtn').onclick = () => $('shadeDrawer').classList.remove('open');
+
+$('aspectSeg').querySelectorAll('button').forEach(b=>{
+  b.onclick = () => {
+    $('aspectSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b));
+    const h = +b.dataset.hrs;
+    state.sun = h; $('sun').value = h; $('sunVal').textContent = h + ' hrs / day';
+  };
+});
+
+$('skyPhoto').onchange = e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = 96; c.height = 96;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, 96, 96);
+    const px = ctx.getImageData(0, 0, 96, 96).data;
+    let openSky = 0, foliage = 0, total = 96 * 96;
+    for (let i = 0; i < px.length; i += 4) {
+      const r = px[i], g = px[i+1], b = px[i+2];
+      const lum = (r + g + b) / 3;
+      if (lum > 165 || (b > r + 15 && lum > 125)) openSky++;
+      else if (g > r && g > b) foliage++;
+    }
+    const skyPct = Math.round((openSky / total) * 100);
+    const estHrs = Math.max(2, Math.min(11, Math.round(2 + (skyPct / 100) * 9)));
+    state.sun = estHrs; $('sun').value = estHrs; $('sunVal').textContent = estHrs + ' hrs / day';
+    $('skyResult').style.display = 'block';
+    $('skyResult').textContent = `Detected ~${skyPct}% open sky (${Math.round((foliage/total)*100)}% canopy cover) → set sunlight to ${estHrs} hrs/day.`;
+  };
+  img.src = URL.createObjectURL(file);
+};
+
+// Watering, context & soil drawer
 $('water').querySelectorAll('button').forEach(b=>b.onclick=()=>{
   state.water = +b.dataset.v;
   $('water').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b));
 });
+$('plotType').onchange = e => { state.context = e.target.value; };
+$('toggleSoilBtn').onclick = () => $('soilDrawer').classList.toggle('open');
 
-$('analyse').onclick = () => {
+function inferRegionalSoil(lat, lon){
+  if (lon < 75.5 && lat > 24 && lat < 29) return 'Sandy loam';
+  if (lat >= 25 && lat <= 31 && lon >= 75.5 && lon <= 86) return 'Alluvial loam';
+  if (lat >= 16 && lat < 24 && lon >= 73 && lon <= 80) return 'Clay / Black';
+  if (lat < 16) return 'Rocky / Laterite';
+  return 'Alluvial loam';
+}
+
+async function fetchLiveEnvironment(lat, lon){
+  let rain = null, peakTemp = null, soil = null;
+  let liveClimate = false, liveSoil = false;
+
+  // 1. Open-Meteo Historical Archive (last complete year climate baseline)
+  try{
+    const ctrl = new AbortController();
+    const tid = setTimeout(()=>ctrl.abort(), 4500);
+    const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=2025-01-01&end_date=2025-12-31&daily=precipitation_sum,temperature_2m_max&timezone=auto`;
+    const res = await fetch(url, {signal: ctrl.signal});
+    clearTimeout(tid);
+    if (res.ok){
+      const d = await res.json();
+      if (d.daily && Array.isArray(d.daily.precipitation_sum)){
+        const sum = d.daily.precipitation_sum.reduce((acc,v)=>acc + (v||0), 0);
+        const maxT = Math.max(...d.daily.temperature_2m_max.filter(v=>typeof v==='number'));
+        if (sum > 20){ rain = Math.round(sum); liveClimate = true; }
+        if (isFinite(maxT)){ peakTemp = +maxT.toFixed(1); }
+      }
+    }
+  }catch(e){}
+
+  // 2. ISRIC SoilGrids REST API v2 (0-30cm sand/clay/silt fractions)
+  try{
+    const ctrl = new AbortController();
+    const tid = setTimeout(()=>ctrl.abort(), 3500);
+    const sUrl = `https://rest.isric.org/soilgrids/v2.0/properties/query?lon=${lon}&lat=${lat}&property=clay&property=sand&depth=0-5cm&value=mean`;
+    const res = await fetch(sUrl, {signal: ctrl.signal});
+    clearTimeout(tid);
+    if (res.ok){
+      const sd = await res.json();
+      const layers = sd?.properties?.layers || [];
+      const clay = layers.find(l=>l.name==='clay')?.depths?.[0]?.values?.mean;
+      const sand = layers.find(l=>l.name==='sand')?.depths?.[0]?.values?.mean;
+      if (typeof clay === 'number' && typeof sand === 'number'){
+        if (sand > 550) soil = 'Sandy loam';
+        else if (clay > 380) soil = 'Clay / Black';
+        else soil = 'Alluvial loam';
+        liveSoil = true;
+      }
+    }
+  }catch(e){}
+
+  const manualSoil = $('soilSelect').value;
+  const manualRain = parseInt($('rainOverride').value, 10);
+
+  state.rain = (!isNaN(manualRain) && manualRain > 0) ? manualRain : (rain ?? (lon < 76 ? 600 : 820));
+  state.peakTemp = peakTemp ?? (lat > 23 ? 40.5 : 35.5);
+  state.soil = manualSoil !== 'auto' ? manualSoil : (soil ?? inferRegionalSoil(lat, lon));
+
+  if (!isNaN(manualRain) && manualRain > 0 || manualSoil !== 'auto'){
+    state.dataSource = liveClimate ? 'Open-Meteo + Manual override' : 'Regional baseline + Manual';
+  } else if (liveClimate && liveSoil){
+    state.dataSource = 'Live Open-Meteo + SoilGrids';
+  } else if (liveClimate){
+    state.dataSource = 'Live Open-Meteo + Regional soil';
+  } else {
+    state.dataSource = 'Offline regional climate baseline';
+  }
+}
+
+function classifyZone(rain){
+  if (rain < 500) return 'Arid Zone';
+  if (rain < 850) return 'Semi-Arid Zone';
+  if (rain < 1400) return 'Sub-Humid Zone';
+  return 'Humid Zone';
+}
+
+// Multi-factor suitability scoring (0-99%)
+function scoreSpecies(sp){
+  let waterScore = 100;
+  const effectiveWater = state.water + (state.rain >= 1100 ? 1 : (state.rain < 550 ? -0.3 : 0));
+  if (effectiveWater < sp.water) {
+    waterScore -= Math.round((sp.water - effectiveWater) * 34);
+  }
+  if (state.rain > sp.maxRain) {
+    waterScore -= Math.min(25, Math.round((state.rain - sp.maxRain) / 45));
+  }
+  waterScore = Math.max(10, Math.min(100, waterScore));
+
+  let sunScore = 100;
+  if (state.sun < sp.minSun) {
+    sunScore -= (sp.minSun - state.sun) * 14;
+  } else if (state.sun > sp.minSun + 4 && sp.water === 2) {
+    sunScore -= 8;
+  }
+  sunScore = Math.max(15, Math.min(100, sunScore));
+
+  let soilScore = sp.soils.includes(state.soil) ? 100 : 62;
+
+  let ecoScore = sp.native ? 100 : 38;
+  if (sp.id === 'conocarpus') ecoScore = 5;
+  if (state.context === 'courtyard' && (sp.roots === 'aggressive' || sp.roots === 'spreading')) ecoScore -= 36;
+  if (state.context === 'roadside' && sp.roots === 'aggressive') ecoScore -= 28;
+  if (state.context === 'boundary' && sp.id === 'babool') ecoScore = Math.min(100, ecoScore + 8);
+  ecoScore = Math.max(5, Math.min(100, ecoScore));
+
+  const total = Math.round(waterScore * 0.35 + sunScore * 0.25 + soilScore * 0.20 + ecoScore * 0.20);
+  return {
+    total: Math.max(5, Math.min(98, total)),
+    waterScore, sunScore, soilScore, ecoScore
+  };
+}
+
+$('analyse').onclick = async () => {
   go('s-loading');
-  const steps = ['Checking rainfall','Estimating sun & shade','Reading soil type','Matching native species'];
+  $('loadCoords').textContent = `${state.lat.toFixed(4)}°N, ${state.lon.toFixed(4)}°E`;
+  const steps = ['Fetching Open-Meteo rainfall', 'Querying SoilGrids texture', 'Scoring 18 native species', 'Checking root & space safety'];
   let i = 0; $('loadStep').textContent = steps[0];
-  const t = setInterval(()=>{ i++; if(i<steps.length) $('loadStep').textContent = steps[i]; else { clearInterval(t); showMatches(); } }, 450);
+  const t = setInterval(()=>{ i = (i+1) % steps.length; $('loadStep').textContent = steps[i]; }, 420);
+  await fetchLiveEnvironment(state.lat, state.lon);
+  clearInterval(t);
+  showMatches();
 };
 
-function showMatches(){
-  state.results = SPECIES.map(sp=>({...sp, score:score(sp)})).sort((a,b)=>b.score-a.score);
-  const good = state.results.filter(r=>r.score>=70);
-  const bad = state.results.filter(r=>r.score<50);
-  state.mapIds = good.slice(0,4).map(r=>r.id);
-  $('locOut').textContent = $('loc').value || 'Your plot';
-  $('stSun').textContent = state.sun + ' h/day';
-  $('stWater').textContent = WATER_TXT[state.water];
-  $('headline').textContent = state.sun >= 6
-    ? (state.water===0 ? 'Hot, dry and sunny. Go native.' : 'Sunny with some water. Plenty of options.')
-    : 'Shadier plot. Pick shade-tolerant natives.';
-  $('list').innerHTML = state.results.slice(0,4).map(r=>{
+function renderMatchList(){
+  const filtered = state.filter === 'all'
+    ? state.results
+    : state.results.filter(r => r.kind === state.filter);
+
+  $('list').innerHTML = filtered.slice(0, 7).map(r=>{
     const c = COLORS[r.kind];
+    const badgeColor = r.score >= 75 ? '#4A6535' : (r.score >= 55 ? '#8E6B23' : '#9E4423');
     return `<button class="card" data-id="${r.id}">
       <span class="thumb" style="background:${c.bg}">${ICON[r.kind](c.fg)}</span>
-      <span style="flex:1"><span class="serif" style="display:block;font-size:19px;font-weight:600">${r.name}</span><span style="font-size:12px;color:#6B5A48;font-style:italic">${r.sci}</span></span>
-      <span style="text-align:right"><span style="display:block;font-size:20px;font-weight:600;color:${r.score>=70?'#4A6535':'#9E4423'}">${r.score}%</span><span style="font-size:11px;color:#6B5A48">match</span></span>
+      <span style="flex:1;min-width:0">
+        <span class="serif" style="display:block;font-size:18px;font-weight:600">${r.name} <span style="font-family:Inter,sans-serif;font-size:11.5px;font-weight:400;color:var(--soft)">(${r.hi})</span></span>
+        <span style="font-size:11.5px;color:#6B5A48;font-style:italic;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.sci}</span>
+        <span style="font-size:11px;color:var(--muted);display:block;margin-top:2px">${r.native ? 'Native' : 'Non-native'} · ${r.tags[0]}</span>
+      </span>
+      <span style="text-align:right;flex-shrink:0">
+        <span style="display:block;font-size:19px;font-weight:600;color:${badgeColor}">${r.score}%</span>
+        <span style="font-size:10.5px;color:#6B5A48">fit</span>
+      </span>
     </button>`;
   }).join('');
   $('list').querySelectorAll('.card').forEach(b=>b.onclick=()=>showDetail(b.dataset.id));
-  $('avoid').innerHTML = bad.length
-    ? `<b>Avoid here:</b> ${bad.map(b=>b.name).join(' and ')}: ${bad.length>1?'they need':'needs'} more water than this plot gets.`
-    : '<b>Good news:</b> no species on our list is a poor fit here.';
+}
+
+function showMatches(){
+  state.results = SPECIES.map(sp => {
+    const bd = scoreSpecies(sp);
+    return {...sp, score: bd.total, bd};
+  }).sort((a,b)=>b.score - a.score);
+
+  const recommended = state.results.filter(r => r.score >= 68 && r.native);
+  const avoidList = state.results.filter(r => r.score < 50 || !r.native).slice(0, 3);
+
+  state.spots = recommended.slice(0, 4).map((r, i) => ({
+    id: r.id,
+    x: DEFAULT_SPOTS[i].x,
+    y: DEFAULT_SPOTS[i].y
+  }));
+
+  $('locOut').textContent = $('loc').value || 'Pinned Plot';
+  $('sourceTag').textContent = state.dataSource;
+  $('dataModeBadge').textContent = state.dataSource.toUpperCase();
+  $('zoneBadge').textContent = classifyZone(state.rain);
+
+  $('stSun').textContent = `${state.sun} h/day · ${state.peakTemp}°C max`;
+  $('stRain').textContent = `${state.rain} mm/yr`;
+  $('stSoil').textContent = state.soil;
+  $('stWater').textContent = `${WATER_TXT[state.water]} · ${CONTEXT_TXT[state.context]}`;
+
+  $('headline').textContent = state.rain < 750 && state.water === 0
+    ? 'Dry & sunny plot. Pick deep-rooted drought natives.'
+    : (state.context === 'courtyard'
+      ? 'Close to structures. Compact-root natives rank first.'
+      : `${recommended.length} native trees fit your plot’s sun, rain & soil.`);
+
+  renderMatchList();
+
+  $('avoid').innerHTML = avoidList.length
+    ? `<b>Avoid planting here:</b> ${avoidList.map(b=>b.name).join(', ')} — ${state.context==='courtyard' ? 'high water need, non-native, or invasive roots.' : 'mismatched to local rainfall, water care, or native ecology.'}`
+    : '<b>Strong plot conditions:</b> almost all native species on our list thrive here.';
+
   go('s-matches');
 }
+
+$('kindFilter').querySelectorAll('button').forEach(btn=>{
+  btn.onclick = () => {
+    $('kindFilter').querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    state.filter = btn.dataset.k;
+    renderMatchList();
+  };
+});
 
 function showDetail(id){
   const r = state.results.find(x=>x.id===id); state.picked = r;
   const c = COLORS[r.kind];
-  $('dThumb').style.background = c.bg; $('dThumb').innerHTML = ICON[r.kind](c.fg, 96);
-  $('dName').textContent = r.name; $('dSci').textContent = r.sci;
-  $('dScore').textContent = r.score + '%'; $('dScore').style.color = r.score>=70?'#4A6535':'#9E4423';
+  $('dThumb').style.background = c.bg; $('dThumb').innerHTML = ICON[r.kind](c.fg, 76);
+  $('dNativeBadge').textContent = r.native ? 'Native Indian Species' : 'Non-Native / Caution';
+  $('dNativeBadge').style.background = r.native ? 'var(--ok-bg)' : 'var(--warn-bg)';
+  $('dName').textContent = `${r.name} · ${r.hi}`;
+  $('dSci').textContent = r.sci;
+  $('dScore').textContent = r.score + '%';
+  $('dScore').style.color = r.score >= 68 ? '#4A6535' : '#9E4423';
+  $('dSeason').textContent = 'Plant: ' + r.season;
   $('dWhy').textContent = r.why;
+
+  const bars = [
+    ['Water & Rainfall Fit', r.bd.waterScore],
+    ['Sunlight Match', r.bd.sunScore],
+    ['Soil Compatibility', r.bd.soilScore],
+    ['Native & Space Safety', r.bd.ecoScore]
+  ];
+  $('dBreakdown').innerHTML = bars.map(([lbl,val])=>`
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:600">
+        <span style="color:var(--muted)">${lbl}</span><span>${val}%</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${val}%;background:${val>=65?'var(--leaf)':'var(--clay)'}"></div></div>
+    </div>`).join('');
+
+  $('dPit').textContent = `${r.pit} · ${r.spacingM} m apart`;
+  $('dCanopy').textContent = `${r.canopyM} m spread · ~${r.co2Kg} kg CO₂/yr`;
   $('dTags').innerHTML = r.tags.map(t=>`<span class="tag">${t}</span>`).join('');
-  const onMap = state.mapIds.includes(id);
-  $('dAdd').textContent = onMap ? 'Already on map · view it' : (r.score<50 ? 'Not recommended here' : 'Add to planting map');
-  $('dAdd').disabled = r.score<50 && !onMap; $('dAdd').style.opacity = $('dAdd').disabled ? .5 : 1;
+
+  const idx = state.spots.findIndex(s=>s.id===id);
+  $('dAdd').textContent = idx >= 0 ? `On planting map (Spot ${idx+1}) · view` : (r.score < 45 ? 'Not recommended for this plot' : 'Add to planting map');
+  $('dAdd').disabled = r.score < 45 && idx < 0;
   go('s-detail');
 }
+
 $('dAdd').onclick = () => {
   const id = state.picked.id;
-  if (!state.mapIds.includes(id)) state.mapIds.push(id);
-  state.spot = state.mapIds.indexOf(id); showMap();
+  let idx = state.spots.findIndex(s=>s.id===id);
+  if (idx < 0 && state.spots.length < 6){
+    const pos = DEFAULT_SPOTS[state.spots.length];
+    state.spots.push({id, x: pos.x, y: pos.y});
+    idx = state.spots.length - 1;
+  }
+  state.activeSpot = Math.max(0, idx);
+  showMap();
 };
-$('toMap').onclick = () => { state.spot = 0; showMap(); };
+$('toMap').onclick = () => { state.activeSpot = 0; showMap(); };
 
-const SPOT_POS = [[90,400],[190,460],[290,395],[300,500],[110,500],[230,420]];
-const TIPS = [
-  'Keep 6 m from walls and pipes. Water weekly for the first summer, then only in long dry spells.',
-  'Open sun spot. Mulch the base to hold monsoon moisture.',
-  'Plant in Jul–Aug after the first good rains so roots settle before winter.',
-  'Leave space for the canopy to spread. Check survival at 3, 6 and 12 months.'
-];
+// Interactive draggable map + safety check
+function getSpotSafetyWarning(sp, spot){
+  const nearWall = spot.x > 46 && spot.y < 36;
+  const nearPipe = spot.y > 33 && spot.y < 41;
+  if ((sp.roots === 'aggressive' || sp.roots === 'spreading') && nearWall) {
+    return `Root alert: ${sp.name} has ${sp.roots} roots. Drag it further south away from the Building / Wall (keep ${sp.spacingM} m clearance).`;
+  }
+  if ((sp.roots === 'aggressive' || sp.roots === 'deep') && nearPipe) {
+    return `Pipeline alert: Keep ${sp.name} at least 4 m below the blue water line to avoid root intrusion.`;
+  }
+  return '';
+}
+
 function showMap(){
-  const ids = state.mapIds.slice(0,6);
-  $('spotCount').textContent = ids.length + ' spots · ' + ($('loc').value || 'Your plot');
-  $('spots').innerHTML = ids.map((id,i)=>{
-    const r = state.results.find(x=>x.id===id); const c = COLORS[r.kind];
-    const [x,y] = SPOT_POS[i];
-    return `<button class="spot" style="left:${x/390*100}%;top:${y/844*100}%;background:${c.fg}33" aria-pressed="${i===state.spot}" aria-label="Spot ${i+1}: ${r.name}" data-i="${i}"><span style="background:${c.fg}"></span></button>`;
+  if (!state.spots.length && state.results.length){
+    state.spots = [{id: state.results[0].id, x: 35, y: 50}];
+  }
+  state.activeSpot = Math.min(state.activeSpot, state.spots.length - 1);
+
+  $('spotCount').textContent = `${state.spots.length} ${state.spots.length===1?'tree':'trees'} · ${($('loc').value||'Plot').split(',')[0]}`;
+
+  $('canopyLayer').innerHTML = state.showCanopy ? state.spots.map(s=>{
+    const r = state.results.find(x=>x.id===s.id);
+    const pxSize = Math.round(r.canopyM * 6.5);
+    return `<div class="canopy-ring" style="left:${s.x}%;top:${s.y}%;width:${pxSize}px;height:${pxSize}px"></div>`;
+  }).join('') : '';
+
+  $('spots').innerHTML = state.spots.map((s,i)=>{
+    const r = state.results.find(x=>x.id===s.id);
+    const c = COLORS[r.kind];
+    return `<button class="spot" style="left:${s.x}%;top:${s.y}%;background:${c.fg}33" aria-pressed="${i===state.activeSpot}" aria-label="Spot ${i+1}: ${r.name}" data-i="${i}">
+      <span class="dot" style="background:${c.fg}"></span>
+      <span class="num">${i+1}</span>
+    </button>`;
   }).join('');
-  $('spots').querySelectorAll('.spot').forEach(b=>b.onclick=()=>{ state.spot=+b.dataset.i; showMap(); });
-  const r = state.results.find(x=>x.id===ids[state.spot]);
-  $('mName').textContent = `Spot ${state.spot+1} · ${r.name}`;
-  $('mSun').textContent = state.sun>=6 ? 'Full sun' : 'Part shade';
-  $('mTip').textContent = TIPS[state.spot % TIPS.length];
+
+  $('spots').querySelectorAll('.spot').forEach(el => {
+    const idx = +el.dataset.i;
+    let dragging = false;
+
+    el.onpointerdown = e => {
+      state.activeSpot = idx;
+      dragging = true;
+      el.setPointerCapture(e.pointerId);
+      updateMapSheet();
+      $('spots').querySelectorAll('.spot').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.i === idx));
+    };
+    el.onpointermove = e => {
+      if (!dragging) return;
+      const rect = $('s-map').getBoundingClientRect();
+      const nx = Math.max(10, Math.min(90, ((e.clientX - rect.left) / rect.width) * 100));
+      const ny = Math.max(20, Math.min(65, ((e.clientY - rect.top) / rect.height) * 100));
+      state.spots[idx].x = +nx.toFixed(1);
+      state.spots[idx].y = +ny.toFixed(1);
+      el.style.left = nx + '%';
+      el.style.top = ny + '%';
+      if (state.showCanopy) {
+        const ring = $('canopyLayer').children[idx];
+        if (ring) { ring.style.left = nx + '%'; ring.style.top = ny + '%'; }
+      }
+      updateMapSheet();
+    };
+    el.onpointerup = () => { dragging = false; };
+  });
+
+  updateMapSheet();
   go('s-map');
 }
-$('share').onclick = async () => {
-  const lines = state.mapIds.map((id,i)=>`Spot ${i+1}: ${state.results.find(x=>x.id===id).name}`).join('\n');
-  const text = `Root Access planting plan for ${$('loc').value}\n${lines}`;
-  try { if (navigator.share) await navigator.share({title:'Planting plan', text}); else { await navigator.clipboard.writeText(text); $('share').textContent='Plan copied to clipboard'; } }
-  catch(e){}
+
+function updateMapSheet(){
+  const s = state.spots[state.activeSpot];
+  const r = state.results.find(x=>x.id===s.id);
+  $('mName').textContent = `Spot ${state.activeSpot+1} · ${r.name} (${r.hi})`;
+  $('mSun').textContent = `${r.pit} pit · ${r.spacingM} m spacing · ${r.season}`;
+  const warn = getSpotSafetyWarning(r, s);
+  if (warn) {
+    $('mAlert').style.display = 'block';
+    $('mAlert').textContent = warn;
+  } else {
+    $('mAlert').style.display = 'none';
+  }
+  $('mTip').textContent = `${r.why} Mulch the basin 5 cm deep and guard against grazing for 12 months.`;
+
+  const totalCo2 = state.spots.reduce((acc,sp)=> acc + (state.results.find(x=>x.id===sp.id)?.co2Kg || 0), 0);
+  $('mTotals').textContent = `~${totalCo2} kg CO₂/yr`;
+  $('addSpotBtn').disabled = state.spots.length >= 6;
+  $('removeSpotBtn').disabled = state.spots.length <= 1;
+}
+
+$('toggleCanopyBtn').onclick = () => {
+  state.showCanopy = !state.showCanopy;
+  $('toggleCanopyBtn').style.background = state.showCanopy ? 'var(--ok-bg)' : 'var(--paper)';
+  showMap();
 };
+$('addSpotBtn').onclick = () => {
+  if (state.spots.length >= 6) return;
+  const candidate = state.results.find(r => r.native && !state.spots.some(s=>s.id===r.id)) || state.results[0];
+  const pos = DEFAULT_SPOTS[state.spots.length];
+  state.spots.push({id: candidate.id, x: pos.x, y: pos.y});
+  state.activeSpot = state.spots.length - 1;
+  showMap();
+};
+$('removeSpotBtn').onclick = () => {
+  if (state.spots.length <= 1) return;
+  state.spots.splice(state.activeSpot, 1);
+  state.activeSpot = Math.max(0, state.activeSpot - 1);
+  showMap();
+};
+
+// Bilingual Gardener Field Sheet Modal
+function buildFieldSheetText(lang){
+  const loc = $('loc').value || 'Pinned Plot';
+  const totalCo2 = state.spots.reduce((acc,sp)=> acc + (state.results.find(x=>x.id===sp.id)?.co2Kg || 0), 0);
+  if (lang === 'hi') {
+    const lines = state.spots.map((s,i)=>{
+      const r = state.results.find(x=>x.id===s.id);
+      return `${i+1}. ${r.hi} (${r.name})\n   • गड्ढा: ${r.pit} | दूरी: ${r.spacingM} मीटर\n   • सलाह: ${r.hiTip}`;
+    }).join('\n\n');
+    return `🌱 ROOT ACCESS · वृक्षारोपण गाइड\nस्थान: ${loc}\nमिट्टी: ${state.soil} | वर्षा: ~${state.rain} mm/वर्ष | सिंचाई: ${WATER_TXT[state.water]}\n\nचुने गए देसी पेड़ (${state.spots.length}):\n${lines}\n\nदेखभाल नियम:\n• मानसून (जुलाई–अगस्त) की पहली अच्छी बारिश के बाद रोपण करें।\n• तने के चारों ओर सूखी पत्तियों की मल्चिंग करें और 3, 6 व 12 महीने पर जांच करें।`;
+  }
+  const lines = state.spots.map((s,i)=>{
+    const r = state.results.find(x=>x.id===s.id);
+    return `Spot ${i+1}: ${r.name} (${r.sci.split('·')[0].trim()})\n  - Pit size: ${r.pit} | Spacing: ${r.spacingM} m | Best season: ${r.season}\n  - Note: ${r.tags.join(', ')}`;
+  }).join('\n\n');
+  return `ROOT ACCESS · NATIVE PLANTING PLAN\nLocation: ${loc} (${state.lat.toFixed(4)}°N, ${state.lon.toFixed(4)}°E)\nClimate & Soil: ${state.rain} mm/yr · ${state.soil} · ${state.sun} hrs sun/day\nWatering Regime: ${WATER_TXT[state.water]} | Est. Capture: ~${totalCo2} kg CO₂/yr\n\nPLANTING SCHEDULE (${state.spots.length} SPOTS):\n${lines}\n\nSURVIVAL PROTOCOL (SDG 15):\n1. Dig pits 2 weeks before monsoon to solarize soil.\n2. Mulch root basins (5 cm) to cut evaporation by ~40%.\n3. Audit survival in Root Access at 3, 6, and 12 months.`;
+}
+
+$('share').onclick = () => {
+  $('fieldDocText').textContent = buildFieldSheetText(state.sheetLang);
+  $('sheetModal').classList.add('open');
+};
+$('closeModalBtn').onclick = () => $('sheetModal').classList.remove('open');
+$('langSeg').querySelectorAll('button').forEach(b=>{
+  b.onclick = () => {
+    $('langSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b));
+    state.sheetLang = b.dataset.lang;
+    $('fieldDocText').textContent = buildFieldSheetText(state.sheetLang);
+  };
+});
+$('copyPlanBtn').onclick = async () => {
+  try{
+    await navigator.clipboard.writeText($('fieldDocText').textContent);
+    $('copyPlanBtn').textContent = 'Copied!';
+    setTimeout(()=>$('copyPlanBtn').textContent = 'Copy text', 1800);
+  }catch(e){}
+};
+$('waShareBtn').onclick = async () => {
+  const text = $('fieldDocText').textContent;
+  if (navigator.share) {
+    try{ await navigator.share({title: 'Root Access Planting Plan', text}); return; }catch(e){}
+  }
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+};
+
+// Save & Track Sapling Survival (3m, 6m, 12m + Dates + Photos)
+function todayIso(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function addMonthsIso(isoDate, months){
+  const [y,m,d] = (isoDate || todayIso()).split('-').map(Number);
+  const dt = new Date(y, (m - 1) + months, d);
+  return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+}
+function formatPrettyDate(isoDate){
+  const [y,m,d] = (isoDate || todayIso()).split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
+}
+function getMilestoneMonths(mKey){
+  return mKey === '3m' ? 3 : (mKey === '6m' ? 6 : 12);
+}
+
+$('savePlanBtn').onclick = () => {
+  const planId = 'plan_' + Date.now();
+  const plan = {
+    id: planId,
+    location: $('loc').value || 'Pinned Plot',
+    date: new Date().toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}),
+    plantedIso: todayIso(),
+    rain: state.rain,
+    soil: state.soil,
+    spots: state.spots.map((s,i)=>{
+      const r = state.results.find(x=>x.id===s.id);
+      return {
+        spotNum: i+1,
+        id: r.id,
+        name: r.name,
+        hi: r.hi,
+        status: {'3m':'thriving', '6m':'thriving', '12m':'thriving'},
+        photos: {'3m':'', '6m':'', '12m':''}
+      };
+    })
+  };
+  state.savedPlans.unshift(plan);
+  persistPlans();
+  state.selectedPlanId = planId;
+  renderSurvivalScreen();
+  go('s-survival');
+};
+
+$('openSurvivalBtn').onclick = () => {
+  if (!state.selectedPlanId && state.savedPlans.length) state.selectedPlanId = state.savedPlans[0].id;
+  renderSurvivalScreen();
+  go('s-survival');
+};
+
+$('milestoneSeg').querySelectorAll('button').forEach(b=>{
+  b.onclick = () => {
+    $('milestoneSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b));
+    state.milestone = b.dataset.m;
+    renderSurvivalScreen();
+  };
+});
+
+$('plantDateInput').onchange = e => {
+  const plan = state.savedPlans.find(p=>p.id===state.selectedPlanId);
+  if (!plan || !e.target.value) return;
+  plan.plantedIso = e.target.value;
+  plan.date = formatPrettyDate(e.target.value);
+  persistPlans();
+  renderSurvivalScreen();
+};
+
+$('downloadIcsBtn').onclick = () => {
+  const plan = state.savedPlans.find(p=>p.id===state.selectedPlanId);
+  if (!plan) return;
+  const base = plan.plantedIso || todayIso();
+  const events = [3, 6, 12].map(m => {
+    const due = addMonthsIso(base, m).replace(/-/g, '');
+    return [
+      'BEGIN:VEVENT',
+      `UID:${plan.id}-${m}m@rootaccess`,
+      `DTSTAMP:${todayIso().replace(/-/g,'')}T090000Z`,
+      `DTSTART;VALUE=DATE:${due}`,
+      `SUMMARY:Root Access ${m}-Month Sapling Check (${plan.location})`,
+      `DESCRIPTION:Inspect ${plan.spots.length} planted saplings (${plan.spots.map(s=>s.name).join(', ')}) and log Thriving / Needs Care / Replaced + photo in Root Access.`,
+      'END:VEVENT'
+    ].join('\r\n');
+  }).join('\r\n');
+
+  const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Root Access//SDG 15 Survival Tracker//EN\r\n${events}\r\nEND:VCALENDAR`;
+  const blob = new Blob([ics], {type:'text/calendar;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `root-access-${plan.location.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-reminders.ics`;
+  a.click();
+};
+
+function compressPhotoFile(file, cb){
+  const img = new Image();
+  img.onload = () => {
+    const maxDim = 420;
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const w = Math.round(img.width * scale);
+    const h = Math.round(img.height * scale);
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    c.getContext('2d').drawImage(img, 0, 0, w, h);
+    cb(c.toDataURL('image/jpeg', 0.68));
+  };
+  img.src = URL.createObjectURL(file);
+}
+
+function renderSurvivalScreen(){
+  if (!state.savedPlans.length){
+    $('savedPlansRow').innerHTML = '';
+    $('reminderBox').style.display = 'none';
+    $('survivalRateBadge').textContent = 'No plans yet';
+    $('deletePlanBtn').style.display = 'none';
+    $('survivalBody').innerHTML = `
+      <div class="okbox">
+        <b>Why track survival?</b> Plantation drives count saplings planted, not trees that survive. Generate a planting map and tap <b>Save &amp; track survival</b> to log 3, 6, and 12-month survival audits with photos and due dates.
+      </div>`;
+    return;
+  }
+  $('reminderBox').style.display = 'flex';
+  $('deletePlanBtn').style.display = 'inline-flex';
+  if (!state.savedPlans.some(p=>p.id===state.selectedPlanId)) state.selectedPlanId = state.savedPlans[0].id;
+
+  $('savedPlansRow').innerHTML = state.savedPlans.map(p=>`
+    <button type="button" class="mini-chip ${p.id===state.selectedPlanId?'active':''}" data-pid="${p.id}">
+      ${p.location.split(',')[0]} · ${p.date}
+    </button>`).join('');
+  $('savedPlansRow').querySelectorAll('button').forEach(b=>{
+    b.onclick = () => { state.selectedPlanId = b.dataset.pid; renderSurvivalScreen(); };
+  });
+
+  const plan = state.savedPlans.find(p=>p.id===state.selectedPlanId);
+  const m = state.milestone;
+  if (!plan.plantedIso) plan.plantedIso = todayIso();
+  $('plantDateInput').value = plan.plantedIso;
+
+  const dueIso = addMonthsIso(plan.plantedIso, getMilestoneMonths(m));
+  const diffDays = Math.round((new Date(dueIso) - new Date(todayIso())) / 86400000);
+  $('milestoneDueText').textContent = `${getMilestoneMonths(m)}-month check due: ${formatPrettyDate(dueIso)}`;
+  if (diffDays < 0) {
+    $('milestoneDueBadge').className = 'badge-due now';
+    $('milestoneDueBadge').textContent = `Overdue by ${Math.abs(diffDays)}d`;
+  } else if (diffDays <= 14) {
+    $('milestoneDueBadge').className = 'badge-due soon';
+    $('milestoneDueBadge').textContent = diffDays === 0 ? 'Due today' : `Due in ${diffDays}d`;
+  } else {
+    $('milestoneDueBadge').className = 'badge-due later';
+    $('milestoneDueBadge').textContent = `In ${diffDays} days`;
+  }
+
+  const aliveCount = plan.spots.filter(s => s.status[m] !== 'replaced').length;
+  const pct = Math.round((aliveCount / plan.spots.length) * 100);
+  $('survivalRateBadge').textContent = `${pct}% alive (${aliveCount}/${plan.spots.length})`;
+
+  $('survivalBody').innerHTML = plan.spots.map((sp, idx)=>{
+    const st = sp.status[m] || 'thriving';
+    if (!sp.photos) sp.photos = {'3m':'','6m':'','12m':''};
+    const photoUrl = sp.photos[m];
+    return `<div class="surv-card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <span class="serif" style="font-size:17px;font-weight:600">Spot ${sp.spotNum} · ${sp.name} (${sp.hi})</span>
+        <span style="font-size:11px;color:var(--soft)">${m} check</span>
+      </div>
+      <div class="status-pills" data-idx="${idx}">
+        <button type="button" data-st="thriving" class="${st==='thriving'?'on':''}">Thriving</button>
+        <button type="button" data-st="care" class="${st==='care'?'on':''}">Needs Care</button>
+        <button type="button" data-st="replaced" class="${st==='replaced'?'on':''}">Replaced</button>
+      </div>
+      <div class="photo-row">
+        <div style="display:flex;align-items:center;gap:8px">
+          ${photoUrl ? `<img src="${photoUrl}" alt="Spot ${sp.spotNum} ${m} photo" class="photo-thumb">` : ''}
+          <span style="font-size:11.5px;color:var(--soft)">${photoUrl ? `${m} check-in photo saved` : 'No photo logged yet'}</span>
+        </div>
+        <label class="mini-chip" style="cursor:pointer;margin:0">
+          <input type="file" accept="image/*" capture="environment" data-pidx="${idx}" style="display:none">
+          ${photoUrl ? 'Update photo' : '+ Add photo'}
+        </label>
+      </div>
+    </div>`;
+  }).join('');
+
+  $('survivalBody').querySelectorAll('.status-pills').forEach(group=>{
+    const idx = +group.dataset.idx;
+    group.querySelectorAll('button').forEach(btn=>{
+      btn.onclick = () => {
+        plan.spots[idx].status[m] = btn.dataset.st;
+        persistPlans();
+        renderSurvivalScreen();
+      };
+    });
+  });
+
+  $('survivalBody').querySelectorAll('input[type="file"]').forEach(inp=>{
+    inp.onchange = e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const idx = +inp.dataset.pidx;
+      compressPhotoFile(file, dataUrl => {
+        if (!plan.spots[idx].photos) plan.spots[idx].photos = {'3m':'','6m':'','12m':''};
+        plan.spots[idx].photos[m] = dataUrl;
+        persistPlans();
+        renderSurvivalScreen();
+      });
+    };
+  });
+}
+
+$('deletePlanBtn').onclick = () => {
+  state.savedPlans = state.savedPlans.filter(p=>p.id!==state.selectedPlanId);
+  state.selectedPlanId = state.savedPlans[0]?.id || null;
+  persistPlans();
+  renderSurvivalScreen();
+};
+
+loadSavedPlans();
+updateCoordLabel();
 </script>
 </body>
 </html>
